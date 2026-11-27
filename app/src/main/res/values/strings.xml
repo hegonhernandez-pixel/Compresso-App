@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">CompressOS Studio</string>
+    <string name="home_subtitle">Historias verticales narradas desde tu bolsillo</string>
+    <string name="create_story">Crear historia</string>
+    <string name="choose_story_mode">Elige el estilo de tu historia</string>
+    <string name="mode_tribute">Homenaje</string>
+    <string name="mode_tribute_desc">Prioriza tus fotos originales con tono cálido, emotivo y celebratorio.</string>
+    <string name="mode_report">Reporte</string>
+    <string name="mode_report_desc">Conserva tus hechos y marca en pantalla cualquier recreación generada por IA.</string>
+    <string name="action_build_video">Construir video</string>
+    <string name="action_subtitles">Subtítulos</string>
+    <string name="action_audio">Audio</string>
+    <string name="ai_recreation_badge">Recreación generada por IA</string>
+    <string name="mic_permission_rationale">Necesitamos acceso al micrófono para grabar tu voz o dictar tu historia.</string>
+    <string name="empty_projects_title">Aún no tienes historias</string>
+    <string name="empty_projects_desc">Cuenta lo que pasó con tu voz o texto, suma tus fotos y clips, y exporta un MP4 vertical 9:16 listo para compartir.</string>
+    <string name="share_video_chooser">Compartir historia MP4</string>
+    <string name="export_success">Video 9:16 exportado correctamente</string>
 </resources>
