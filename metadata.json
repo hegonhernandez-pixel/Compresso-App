@@ -1,0 +1,6 @@
+{
+  "name": "CompressOS Studio",
+  "description": "Convierte fotos, clips y narraciones de voz en historias en video vertical 9:16 con subtítulos y música.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
