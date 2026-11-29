@@ -1,9 +1,11 @@
 package com.example
 
 import android.content.Context
+import com.example.auth.AuthSessionManager
 import com.example.data.local.AppDatabase
 import com.example.data.local.MediaStorageManager
 import com.example.data.local.ProjectRepository
+import com.example.data.remote.CloudStoryRepository
 import com.example.engine.AndroidMediaCodecVideoPipeline
 import com.example.engine.FirebaseImageMediaEngine
 import com.example.engine.FirebaseStoryChatEngine
@@ -19,7 +21,7 @@ import com.example.engine.VoiceRecorderManager
 import com.example.engine.VoiceSynthesisEngine
 
 /**
- * Dependency container wiring replaceable engine implementations.
+ * Dependency container wiring auth, persistence, and replaceable engine implementations.
  * Swap videoPipeline / chatEngine / imageEngine here to plug in native C++/Vulkan
  * or CompressOS pipeline modules.
  */
@@ -28,7 +30,18 @@ class StudioAppContainer(context: Context) {
 
     val database: AppDatabase by lazy { AppDatabase.getInstance(appContext) }
     val storage: MediaStorageManager by lazy { MediaStorageManager(appContext) }
-    val repository: ProjectRepository by lazy { ProjectRepository(database.storyDao(), storage) }
+    val cloudRepository: CloudStoryRepository by lazy { CloudStoryRepository(appContext) }
+    val authSessionManager: AuthSessionManager by lazy {
+        AuthSessionManager(appContext, cloudRepository)
+    }
+    val repository: ProjectRepository by lazy {
+        ProjectRepository(
+            dao = database.storyDao(),
+            storage = storage,
+            cloudRepository = cloudRepository,
+            authUidProvider = { authSessionManager.currentUidOrNull }
+        )
+    }
 
     var chatEngine: StoryChatEngine = FirebaseStoryChatEngine()
     var imageEngine: ImageMediaEngine = FirebaseImageMediaEngine()

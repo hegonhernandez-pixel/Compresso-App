@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and persistence/Google Photos preference",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "googlePhotosConnected": { "type": "boolean" },
+        "preferredPersistenceMode": { "type": "string", "enum": ["GOOGLE_CLOUD", "LOCAL_ONLY"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "googlePhotosConnected", "preferredPersistenceMode", "createdAt", "updatedAt"]
+    },
+    "GooglePhotosConnection": {
+      "title": "GooglePhotosConnection",
+      "description": "Tracks Google Photos Android Photo Picker integration and imported album metadata per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "connected": { "type": "boolean" },
+        "pickerMode": { "type": "string", "enum": ["ANDROID_PHOTO_PICKER"] },
+        "lastImportedCount": { "type": "integer" },
+        "linkedAlbumLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "connected", "pickerMode", "lastImportedCount", "createdAt", "updatedAt"]
+    },
+    "StoryProjectDoc": {
+      "title": "StoryProjectDoc",
+      "description": "Narrated vertical 9:16 story project synced to Cloud Firestore",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "mode": { "type": "string", "enum": ["TRIBUTE", "REPORT"] },
+        "rawStoryPrompt": { "type": "string" },
+        "scriptText": { "type": "string" },
+        "exportStatus": { "type": "string", "enum": ["DRAFT", "EXPORTING", "EXPORTED", "ERROR"] },
+        "totalDurationMs": { "type": "integer" },
+        "sceneCount": { "type": "integer" },
+        "persistenceMode": { "type": "string", "enum": ["GOOGLE_CLOUD", "LOCAL_ONLY"] },
+        "googlePhotosAlbumTag": { "type": "string" },
+        "subtitleSettings": {
+          "type": "object",
+          "properties": {
+            "fontSizeSp": { "type": "number" },
+            "blockDurationSec": { "type": "number" },
+            "maxWordsPerBlock": { "type": "integer" },
+            "maxLines": { "type": "integer" },
+            "blockGapSec": { "type": "number" }
+          }
+        },
+        "audioSettings": {
+          "type": "object",
+          "properties": {
+            "voiceProfile": { "type": "string" },
+            "voiceSpeed": { "type": "number" },
+            "targetDurationSec": { "type": "number" },
+            "voiceVolume": { "type": "number" },
+            "phrasePauseSec": { "type": "number" },
+            "sceneSilenceSec": { "type": "number" },
+            "musicStyle": { "type": "string" },
+            "musicVolume": { "type": "number" },
+            "autoDucking": { "type": "boolean" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "mode",
+        "exportStatus",
+        "totalDurationMs",
+        "sceneCount",
+        "persistenceMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StorySceneDoc": {
+      "title": "StorySceneDoc",
+      "description": "Individual scene metadata including Google Photos reference and Reporte joint rendering layout",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "narrationText": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["PHOTO", "VIDEO_CLIP", "AI_GENERATED", "AI_TRANSFORMED", "AI_ANIMATED_CLIP"] },
+        "mediaProvider": { "type": "string", "enum": ["DEVICE_GALLERY", "GOOGLE_PHOTOS", "CAMERA", "AI_GENERATED", "AI_TRANSFORMED"] },
+        "googlePhotosMediaId": { "type": "string" },
+        "googlePhotosAlbumName": { "type": "string" },
+        "aiRecreationFlag": { "type": "boolean" },
+        "reportRenderLayout": { "type": "string", "enum": ["SINGLE", "MULTI_IMAGE_COLLAGE", "VIDEO_PLUS_IMAGE"] },
+        "secondaryMediaCount": { "type": "integer" },
+        "durationMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "orderIndex",
+        "title",
+        "narrationText",
+        "mediaType",
+        "mediaProvider",
+        "aiRecreationFlag",
+        "reportRenderLayout",
+        "secondaryMediaCount",
+        "durationMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "schema": { "$ref": "#/entities/UserProfile" },
+        "description": "Owner-only user profile and persistence preference"
+      },
+      {
+        "path": "/users/{userId}/connections/{connectionId}",
+        "schema": { "$ref": "#/entities/GooglePhotosConnection" },
+        "description": "Connected external media providers such as google_photos"
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}",
+        "schema": { "$ref": "#/entities/StoryProjectDoc" },
+        "description": "User's narrated 9:16 story projects"
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}/scenes/{sceneId}",
+        "schema": { "$ref": "#/entities/StorySceneDoc" },
+        "description": "Scenes within a story project including Google Photos links and Reporte composite layouts"
+      }
+    ]
+  }
+}

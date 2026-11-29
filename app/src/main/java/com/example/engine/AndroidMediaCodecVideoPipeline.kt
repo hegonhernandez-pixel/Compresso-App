@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -20,6 +19,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.Log
 import com.example.domain.model.MusicStyle
+import com.example.domain.model.ReportRenderLayout
 import com.example.domain.model.SceneMediaType
 import com.example.domain.model.StoryMode
 import com.example.domain.model.StoryProject
@@ -35,8 +35,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.nio.ByteBuffer
-import kotlin.math.roundToInt
 
 private const val TAG = "MediaCodecVideoPipeline"
 
@@ -343,6 +341,9 @@ class AndroidMediaCodecVideoPipeline(
                 !scene.mediaPath.isNullOrBlank()
 
             val photoBitmap = if (!isVideoClip) loadBitmapSafely(scene.mediaPath, 1280) else null
+            val extraBitmaps = scene.extraMediaPaths
+                .take(3)
+                .mapNotNull { loadBitmapSafely(it, 1024) }
             val retriever = if (isVideoClip) {
                 runCatching {
                     MediaMetadataRetriever().apply { setDataSource(scene.mediaPath) }
@@ -361,7 +362,6 @@ class AndroidMediaCodecVideoPipeline(
                     val sceneLocalMs = (f * 1000L) / FPS
 
                     val frameBitmap = if (retriever != null) {
-                        // Sample video clip at 12fps for smooth, fast frame extraction
                         val sampleStep = (f / 2)
                         if (sampleStep != lastSampleStep || cachedClipFrame == null) {
                             lastSampleStep = sampleStep
@@ -381,6 +381,7 @@ class AndroidMediaCodecVideoPipeline(
                         renderer.drawSceneFrame(
                             canvas = canvas,
                             bitmap = frameBitmap,
+                            extraBitmaps = extraBitmaps,
                             scene = scene,
                             mode = project.mode,
                             subtitleSettings = scene.subtitleOverride ?: project.subtitleSettings,
@@ -474,6 +475,7 @@ class AndroidMediaCodecVideoPipeline(
 
     private class FrameCanvasRenderer {
         private val bgPaint = Paint().apply { color = Color.rgb(13, 16, 23) }
+        private val dividerPaint = Paint().apply { color = Color.rgb(13, 16, 23) }
         private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         private val topScrimPaint = Paint().apply {
             shader = LinearGradient(
@@ -511,9 +513,31 @@ class AndroidMediaCodecVideoPipeline(
             setShadowLayer(4f, 0f, 2f, Color.BLACK)
         }
 
+        private fun drawBitmapCroppedIntoRect(
+            canvas: Canvas,
+            bmp: Bitmap,
+            target: RectF,
+            zoom: Float
+        ) {
+            if (bmp.isRecycled) return
+            canvas.save()
+            canvas.clipRect(target)
+            val scale = maxOf(
+                target.width() / bmp.width.toFloat(),
+                target.height() / bmp.height.toFloat()
+            ) * zoom
+            val drawW = bmp.width * scale
+            val drawH = bmp.height * scale
+            val left = target.centerX() - drawW / 2f
+            val top = target.centerY() - drawH / 2f
+            canvas.drawBitmap(bmp, null, RectF(left, top, left + drawW, top + drawH), bitmapPaint)
+            canvas.restore()
+        }
+
         fun drawSceneFrame(
             canvas: Canvas,
             bitmap: Bitmap?,
+            extraBitmaps: List<Bitmap>,
             scene: StoryScene,
             mode: StoryMode,
             subtitleSettings: SubtitleSettings,
@@ -521,22 +545,69 @@ class AndroidMediaCodecVideoPipeline(
             sceneLocalMs: Long
         ) {
             canvas.drawRect(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(), bgPaint)
+            val zoom = 1.0f + (0.06f * sceneProgress)
+            val gap = 6f
 
-            if (bitmap != null && !bitmap.isRecycled) {
-                // Center-crop 9:16 with gentle Ken Burns zoom
-                val zoom = 1.0f + (0.06f * sceneProgress)
-                val scale = maxOf(
-                    WIDTH.toFloat() / bitmap.width.toFloat(),
-                    HEIGHT.toFloat() / bitmap.height.toFloat()
-                ) * zoom
-                val drawW = bitmap.width * scale
-                val drawH = bitmap.height * scale
-                val left = (WIDTH - drawW) / 2f
-                val top = (HEIGHT - drawH) / 2f
-                val dstRect = RectF(left, top, left + drawW, top + drawH)
-                canvas.drawBitmap(bitmap, null, dstRect, bitmapPaint)
+            if (scene.reportLayout == ReportRenderLayout.VIDEO_PLUS_IMAGE &&
+                bitmap != null && !bitmap.isRecycled && extraBitmaps.isNotEmpty()
+            ) {
+                val topH = HEIGHT * 0.58f - gap / 2f
+                val bottomTop = HEIGHT * 0.58f + gap / 2f
+                drawBitmapCroppedIntoRect(canvas, bitmap, RectF(0f, 0f, WIDTH.toFloat(), topH), zoom)
+
+                val bottomPanels = extraBitmaps.take(2)
+                if (bottomPanels.size == 1) {
+                    drawBitmapCroppedIntoRect(
+                        canvas,
+                        bottomPanels[0],
+                        RectF(0f, bottomTop, WIDTH.toFloat(), HEIGHT.toFloat()),
+                        1.0f
+                    )
+                } else {
+                    val midX = WIDTH / 2f
+                    drawBitmapCroppedIntoRect(
+                        canvas,
+                        bottomPanels[0],
+                        RectF(0f, bottomTop, midX - gap / 2f, HEIGHT.toFloat()),
+                        1.0f
+                    )
+                    drawBitmapCroppedIntoRect(
+                        canvas,
+                        bottomPanels[1],
+                        RectF(midX + gap / 2f, bottomTop, WIDTH.toFloat(), HEIGHT.toFloat()),
+                        1.0f
+                    )
+                }
+                canvas.drawRect(0f, topH, WIDTH.toFloat(), bottomTop, dividerPaint)
+            } else if (scene.reportLayout == ReportRenderLayout.MULTI_IMAGE_COLLAGE &&
+                bitmap != null && !bitmap.isRecycled && extraBitmaps.isNotEmpty()
+            ) {
+                val panels = (listOf(bitmap) + extraBitmaps).take(4)
+                when (panels.size) {
+                    2 -> {
+                        val midY = HEIGHT / 2f
+                        drawBitmapCroppedIntoRect(canvas, panels[0], RectF(0f, 0f, WIDTH.toFloat(), midY - gap / 2f), zoom)
+                        drawBitmapCroppedIntoRect(canvas, panels[1], RectF(0f, midY + gap / 2f, WIDTH.toFloat(), HEIGHT.toFloat()), 1.0f)
+                    }
+                    3 -> {
+                        val splitY = HEIGHT * 0.55f
+                        val midX = WIDTH / 2f
+                        drawBitmapCroppedIntoRect(canvas, panels[0], RectF(0f, 0f, WIDTH.toFloat(), splitY - gap / 2f), zoom)
+                        drawBitmapCroppedIntoRect(canvas, panels[1], RectF(0f, splitY + gap / 2f, midX - gap / 2f, HEIGHT.toFloat()), 1.0f)
+                        drawBitmapCroppedIntoRect(canvas, panels[2], RectF(midX + gap / 2f, splitY + gap / 2f, WIDTH.toFloat(), HEIGHT.toFloat()), 1.0f)
+                    }
+                    else -> {
+                        val midY = HEIGHT / 2f
+                        val midX = WIDTH / 2f
+                        drawBitmapCroppedIntoRect(canvas, panels[0], RectF(0f, 0f, midX - gap / 2f, midY - gap / 2f), zoom)
+                        drawBitmapCroppedIntoRect(canvas, panels[1], RectF(midX + gap / 2f, 0f, WIDTH.toFloat(), midY - gap / 2f), 1.0f)
+                        drawBitmapCroppedIntoRect(canvas, panels[2], RectF(0f, midY + gap / 2f, midX - gap / 2f, HEIGHT.toFloat()), 1.0f)
+                        drawBitmapCroppedIntoRect(canvas, panels[3], RectF(midX + gap / 2f, midY + gap / 2f, WIDTH.toFloat(), HEIGHT.toFloat()), 1.0f)
+                    }
+                }
+            } else if (bitmap != null && !bitmap.isRecycled) {
+                drawBitmapCroppedIntoRect(canvas, bitmap, RectF(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat()), zoom)
             } else {
-                // Stylized fallback canvas if scene has no media attached
                 val fallbackPaint = Paint().apply {
                     shader = LinearGradient(
                         0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(),
@@ -550,7 +621,6 @@ class AndroidMediaCodecVideoPipeline(
             canvas.drawRect(0f, 0f, WIDTH.toFloat(), 240f, topScrimPaint)
             canvas.drawRect(0f, HEIGHT - 420f, WIDTH.toFloat(), HEIGHT.toFloat(), bottomScrimPaint)
 
-            // Mandatory on-screen disclosure badge in Reporte mode when scene uses AI recreation
             if (mode == StoryMode.REPORT && scene.isAiRecreation) {
                 val label = "RECREACIÓN GENERADA POR IA"
                 val textWidth = badgeTextPaint.measureText(label)
@@ -558,9 +628,22 @@ class AndroidMediaCodecVideoPipeline(
                 canvas.drawRoundRect(pillRect, 14f, 14f, badgeBgPaint)
                 canvas.drawRoundRect(pillRect, 14f, 14f, badgeBorderPaint)
                 canvas.drawText(label, 54f, 90f, badgeTextPaint)
+            } else if (mode == StoryMode.REPORT &&
+                scene.reportLayout != ReportRenderLayout.SINGLE &&
+                extraBitmaps.isNotEmpty()
+            ) {
+                val label = if (scene.reportLayout == ReportRenderLayout.VIDEO_PLUS_IMAGE) {
+                    "VIDEO + EVIDENCIA"
+                } else {
+                    "REPORTE ${1 + extraBitmaps.size} IMÁGENES"
+                }
+                val textWidth = badgeTextPaint.measureText(label)
+                val pillRect = RectF(36f, 54f, 36f + textWidth + 36f, 108f)
+                canvas.drawRoundRect(pillRect, 14f, 14f, badgeBgPaint)
+                canvas.drawRoundRect(pillRect, 14f, 14f, badgeBorderPaint)
+                canvas.drawText(label, 54f, 90f, badgeTextPaint)
             }
 
-            // Active subtitle block
             val activeBlock = scene.subtitleBlocks.firstOrNull {
                 sceneLocalMs in it.startMs..it.endMs
             }

@@ -1,6 +1,5 @@
 package com.example.ui.player
 
-import android.content.Intent
 import android.widget.MediaController
 import android.widget.VideoView
 import androidx.compose.foundation.background
@@ -44,8 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
@@ -53,6 +52,7 @@ import com.example.data.local.MediaStorageManager
 import com.example.data.local.ProjectRepository
 import com.example.domain.model.StoryProject
 import com.example.domain.sync.TimelineSyncEngine
+import com.example.ui.components.SocialExportSheet
 import com.example.ui.theme.StudioAmber
 import com.example.ui.theme.StudioCoral
 import java.io.File
@@ -65,8 +65,8 @@ fun VideoPlayerScreen(
     onBack: () -> Unit,
     onOpenEditor: () -> Unit
 ) {
-    val context = LocalContext.current
     var project by remember { mutableStateOf<StoryProject?>(null) }
+    var showSocialSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(projectId) {
         project = repository.getProjectOnce(projectId)
@@ -128,7 +128,7 @@ fun VideoPlayerScreen(
                     OutlinedButton(
                         onClick = onOpenEditor,
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(0.85f)
                             .height(50.dp)
                             .testTag("player_edit_button"),
                         shape = RoundedCornerShape(14.dp)
@@ -139,33 +139,18 @@ fun VideoPlayerScreen(
                     }
 
                     Button(
-                        onClick = {
-                            if (videoFile != null) {
-                                val uri = storage.getShareableUri(videoFile)
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "video/mp4"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                context.startActivity(
-                                    Intent.createChooser(
-                                        shareIntent,
-                                        context.getString(R.string.share_video_chooser)
-                                    )
-                                )
-                            }
-                        },
+                        onClick = { showSocialSheet = true },
                         enabled = videoFile != null,
                         modifier = Modifier
-                            .weight(1.2f)
+                            .weight(1.35f)
                             .height(50.dp)
-                            .testTag("player_share_button"),
+                            .testTag("export_social_button"),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = StudioCoral)
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Compartir MP4")
+                        Text(stringResource(R.string.export_social_action), maxLines = 1)
                     }
                 }
             }
@@ -207,5 +192,14 @@ fun VideoPlayerScreen(
                 )
             }
         }
+    }
+
+    if (showSocialSheet && videoFile != null) {
+        SocialExportSheet(
+            videoFile = videoFile,
+            projectTitle = current?.title ?: "Historia CompressOS Studio",
+            storage = storage,
+            onDismiss = { showSocialSheet = false }
+        )
     }
 }

@@ -22,6 +22,25 @@ enum class SceneMediaType(val label: String) {
     AI_ANIMATED_CLIP("Clip animado IA")
 }
 
+enum class MediaProvider(val label: String) {
+    DEVICE_GALLERY("Galería local"),
+    GOOGLE_PHOTOS("Google Fotos"),
+    CAMERA("Cámara"),
+    AI_GENERATED("IA generativa"),
+    AI_TRANSFORMED("IA transformada")
+}
+
+enum class PersistenceMode(val label: String) {
+    GOOGLE_CLOUD("Sincronizado con Google"),
+    LOCAL_ONLY("Solo en este dispositivo")
+}
+
+enum class ReportRenderLayout(val label: String, val description: String) {
+    SINGLE("Toma única", "Una sola foto o clip en formato vertical 9:16"),
+    MULTI_IMAGE_COLLAGE("Varias imágenes", "Secciona el reporte en 2 a 4 imágenes juntas"),
+    VIDEO_PLUS_IMAGE("Video + Imagen", "Renderizado conjunto de clip en vivo y foto estática")
+}
+
 enum class VoiceProfile(val label: String, val pitch: Float, val baseRate: Float) {
     FEMALE("Mujer", 1.12f, 1.0f),
     MALE("Hombre", 0.84f, 0.96f),
@@ -76,6 +95,11 @@ data class StoryScene(
     val narrationText: String,
     val mediaPath: String? = null,
     val mediaType: SceneMediaType = SceneMediaType.PHOTO,
+    val mediaProvider: MediaProvider = MediaProvider.DEVICE_GALLERY,
+    val googlePhotosMediaId: String? = null,
+    val googlePhotosAlbumName: String? = null,
+    val reportLayout: ReportRenderLayout = ReportRenderLayout.SINGLE,
+    val extraMediaPaths: List<String> = emptyList(),
     val isAiRecreation: Boolean = false,
     val durationMs: Long = 4000L,
     val subtitleOverride: SubtitleSettings? = null,
@@ -110,6 +134,9 @@ data class StoryProject(
     val totalDurationMs: Long = 0L,
     val createdAtMs: Long = System.currentTimeMillis(),
     val updatedAtMs: Long = System.currentTimeMillis(),
+    val persistenceMode: PersistenceMode = PersistenceMode.LOCAL_ONLY,
+    val cloudOwnerUid: String? = null,
+    val googlePhotosAlbumTag: String? = null,
     val subtitleSettings: SubtitleSettings = SubtitleSettings(),
     val audioSettings: AudioSettings = AudioSettings(),
     val scenes: List<StoryScene> = emptyList(),

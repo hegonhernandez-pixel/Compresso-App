@@ -1,6 +1,8 @@
 package com.example.ui.home
 
-import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,16 +27,21 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -44,10 +51,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -61,7 +70,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -71,11 +79,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.auth.AuthSessionState
 import com.example.data.local.MediaStorageManager
 import com.example.domain.model.ExportStatus
+import com.example.domain.model.PersistenceMode
 import com.example.domain.model.StoryMode
 import com.example.domain.model.StoryProject
 import com.example.domain.sync.TimelineSyncEngine
+import com.example.ui.components.SocialExportSheet
 import com.example.ui.theme.StudioAmber
 import com.example.ui.theme.StudioCoral
 import com.example.ui.theme.StudioEmerald
@@ -87,12 +98,23 @@ import java.io.File
 fun HomeScreen(
     viewModel: HomeViewModel,
     storage: MediaStorageManager,
+    sessionState: AuthSessionState,
+    onRequestGoogleSignIn: () -> Unit,
+    onSignOut: () -> Unit,
     onOpenProject: (String) -> Unit,
     onPlayExportedVideo: (String) -> Unit
 ) {
     val projects by viewModel.projects.collectAsStateWithLifecycle()
+    val googlePhotosConn by viewModel.googlePhotosConnection.collectAsStateWithLifecycle()
+    val syncMessage by viewModel.syncMessage.collectAsStateWithLifecycle()
     var showModeSheet by remember { mutableStateOf(false) }
-    val context = LocalContext.current
+    var socialExportProject by remember { mutableStateOf<StoryProject?>(null) }
+
+    val googlePhotosConnectLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 8)
+    ) { uris ->
+        viewModel.recordGooglePhotosConnected(uris.size)
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -114,8 +136,50 @@ fun HomeScreen(
             ) {
                 item {
                     StudioHeroHeader(
-                        projectCount = projects.size,
+                        sessionState = sessionState,
+                        onRequestGoogleSignIn = onRequestGoogleSignIn,
+                        onSignOut = onSignOut,
                         onCreateStoryClick = { showModeSheet = true }
+                    )
+                }
+
+                syncMessage?.let { msg ->
+                    item {
+                        Surface(
+                            color = StudioEmerald.copy(alpha = 0.14f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = msg,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = StudioEmerald,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(onClick = { viewModel.dismissSyncMessage() }) {
+                                    Text("OK")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    GooglePhotosConnectionCard(
+                        sessionState = sessionState,
+                        isConnectedInCloud = googlePhotosConn?.connected == true,
+                        importedCount = googlePhotosConn?.lastImportedCount ?: 0,
+                        onConnectGooglePhotos = {
+                            googlePhotosConnectLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                            )
+                        }
                     )
                 }
 
@@ -152,23 +216,7 @@ fun HomeScreen(
                             project = project,
                             onOpen = { onOpenProject(project.id) },
                             onPlay = { onPlayExportedVideo(project.id) },
-                            onShare = {
-                                val videoPath = project.exportedVideoPath
-                                if (!videoPath.isNullOrBlank() && File(videoPath).exists()) {
-                                    val uri = storage.getShareableUri(File(videoPath))
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "video/mp4"
-                                        putExtra(Intent.EXTRA_STREAM, uri)
-                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    }
-                                    context.startActivity(
-                                        Intent.createChooser(
-                                            shareIntent,
-                                            context.getString(R.string.share_video_chooser)
-                                        )
-                                    )
-                                }
-                            },
+                            onExportSocial = { socialExportProject = project },
                             onDelete = { viewModel.deleteProject(project.id) }
                         )
                     }
@@ -228,17 +276,34 @@ fun HomeScreen(
             }
         }
     }
+
+    socialExportProject?.let { proj ->
+        val path = proj.exportedVideoPath
+        val file = if (!path.isNullOrBlank()) File(path).takeIf { it.exists() } else null
+        if (file != null) {
+            SocialExportSheet(
+                videoFile = file,
+                projectTitle = proj.title,
+                storage = storage,
+                onDismiss = { socialExportProject = null }
+            )
+        } else {
+            socialExportProject = null
+        }
+    }
 }
 
 @Composable
 private fun StudioHeroHeader(
-    projectCount: Int,
+    sessionState: AuthSessionState,
+    onRequestGoogleSignIn: () -> Unit,
+    onSignOut: () -> Unit,
     onCreateStoryClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(272.dp)
+            .height(292.dp)
     ) {
         Image(
             painter = painterResource(id = R.drawable.img_studio_hero),
@@ -263,12 +328,13 @@ private fun StudioHeroHeader(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 20.dp)
-                .padding(top = 48.dp, bottom = 18.dp),
+                .padding(top = 44.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
@@ -291,6 +357,74 @@ private fun StudioHeroHeader(
                             style = MaterialTheme.typography.labelSmall,
                             color = StudioAmber
                         )
+                    }
+                }
+
+                when (sessionState) {
+                    is AuthSessionState.SignedInGoogle -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = StudioEmerald.copy(alpha = 0.16f),
+                                border = BorderStroke(1.dp, StudioEmerald.copy(alpha = 0.45f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CloudDone,
+                                        contentDescription = null,
+                                        tint = StudioEmerald,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = sessionState.displayName?.split(" ")?.firstOrNull() ?: "Google",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = StudioEmerald
+                                    )
+                                }
+                            }
+                            IconButton(
+                                onClick = onSignOut,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("sign_out_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Logout,
+                                    contentDescription = "Cerrar sesión",
+                                    tint = Color.White.copy(alpha = 0.85f)
+                                )
+                            }
+                        }
+                    }
+                    else -> {
+                        OutlinedButton(
+                            onClick = onRequestGoogleSignIn,
+                            modifier = Modifier
+                                .height(40.dp)
+                                .testTag("home_switch_google_button"),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = null,
+                                tint = StudioAmber,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = "Modo local · Google",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
             }
@@ -327,6 +461,77 @@ private fun StudioHeroHeader(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GooglePhotosConnectionCard(
+    sessionState: AuthSessionState,
+    isConnectedInCloud: Boolean,
+    importedCount: Int,
+    onConnectGooglePhotos: () -> Unit
+) {
+    val isSignedIn = sessionState is AuthSessionState.SignedInGoogle
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(
+            1.dp,
+            if (isConnectedInCloud) StudioEmerald.copy(alpha = 0.45f)
+            else StudioAmber.copy(alpha = 0.35f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(StudioAmber.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PhotoLibrary,
+                    contentDescription = null,
+                    tint = StudioAmber,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = if (isConnectedInCloud) "Google Fotos conectado" else "Conectar con Google Fotos",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = when {
+                        isConnectedInCloud -> "Selector nativo activo ($importedCount elemento(s) sincronizado(s))."
+                        isSignedIn -> "Vincula tus álbumes de Google Fotos con el selector seguro de Android."
+                        else -> "Usa el selector nativo para importar fotos y clips desde Google Fotos."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            OutlinedButton(
+                onClick = onConnectGooglePhotos,
+                modifier = Modifier
+                    .height(44.dp)
+                    .testTag("connect_google_photos_button"),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp)
+            ) {
+                Text(if (isConnectedInCloud) "Probar" else "Conectar")
             }
         }
     }
@@ -442,7 +647,7 @@ private fun ProjectCard(
     project: StoryProject,
     onOpen: () -> Unit,
     onPlay: () -> Unit,
-    onShare: () -> Unit,
+    onExportSocial: () -> Unit,
     onDelete: () -> Unit
 ) {
     val modeColor = if (project.mode == StoryMode.TRIBUTE) StudioCoral else StudioReportCyan
@@ -500,7 +705,7 @@ private fun ProjectCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
@@ -516,6 +721,21 @@ private fun ProjectCard(
                     }
 
                     ExportStatusChip(status = project.exportStatus)
+
+                    Icon(
+                        imageVector = if (project.persistenceMode == PersistenceMode.GOOGLE_CLOUD) {
+                            Icons.Default.CloudDone
+                        } else {
+                            Icons.Default.Smartphone
+                        },
+                        contentDescription = project.persistenceMode.label,
+                        tint = if (project.persistenceMode == PersistenceMode.GOOGLE_CLOUD) {
+                            StudioEmerald
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.size(14.dp)
+                    )
                 }
 
                 Text(
@@ -535,7 +755,7 @@ private fun ProjectCard(
                 )
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (hasExport) {
@@ -551,16 +771,24 @@ private fun ProjectCard(
                                 tint = StudioEmerald
                             )
                         }
-                        IconButton(
-                            onClick = onShare,
+                        TextButton(
+                            onClick = onExportSocial,
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .testTag("share_project_${project.id}")
+                                .testTag("export_social_project_${project.id}"),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
-                                contentDescription = "Compartir MP4",
-                                tint = StudioAmber
+                                contentDescription = null,
+                                tint = StudioAmber,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Redes",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = StudioAmber
                             )
                         }
                     }

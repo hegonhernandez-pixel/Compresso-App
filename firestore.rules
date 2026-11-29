@@ -1,0 +1,277 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && !id.matches('.*[/].*');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasOnly([
+          'userId',
+          'displayName',
+          'photoUrl',
+          'googlePhotosConnected',
+          'preferredPersistenceMode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'userId',
+          'googlePhotosConnected',
+          'preferredPersistenceMode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 160))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1024))
+        && data.googlePhotosConnected is bool
+        && data.preferredPersistenceMode in ['GOOGLE_CLOUD', 'LOCAL_ONLY']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGooglePhotosConnection(data, userId) {
+      return data.keys().hasOnly([
+          'userId',
+          'connected',
+          'pickerMode',
+          'lastImportedCount',
+          'linkedAlbumLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'userId',
+          'connected',
+          'pickerMode',
+          'lastImportedCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.connected is bool
+        && data.pickerMode in ['ANDROID_PHOTO_PICKER']
+        && data.lastImportedCount is int
+        && data.lastImportedCount >= 0
+        && data.lastImportedCount <= 10000
+        && (!('linkedAlbumLabel' in data) || (data.linkedAlbumLabel is string && data.linkedAlbumLabel.size() <= 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoryProject(data, userId) {
+      return data.keys().hasOnly([
+          'userId',
+          'title',
+          'mode',
+          'rawStoryPrompt',
+          'scriptText',
+          'exportStatus',
+          'totalDurationMs',
+          'sceneCount',
+          'persistenceMode',
+          'googlePhotosAlbumTag',
+          'subtitleSettings',
+          'audioSettings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'userId',
+          'title',
+          'mode',
+          'exportStatus',
+          'totalDurationMs',
+          'sceneCount',
+          'persistenceMode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.mode in ['TRIBUTE', 'REPORT']
+        && (!('rawStoryPrompt' in data) || (data.rawStoryPrompt is string && data.rawStoryPrompt.size() <= 20000))
+        && (!('scriptText' in data) || (data.scriptText is string && data.scriptText.size() <= 30000))
+        && data.exportStatus in ['DRAFT', 'EXPORTING', 'EXPORTED', 'ERROR']
+        && data.totalDurationMs is int && data.totalDurationMs >= 0 && data.totalDurationMs <= 36000000
+        && data.sceneCount is int && data.sceneCount >= 0 && data.sceneCount <= 200
+        && data.persistenceMode in ['GOOGLE_CLOUD', 'LOCAL_ONLY']
+        && (!('googlePhotosAlbumTag' in data) || (data.googlePhotosAlbumTag is string && data.googlePhotosAlbumTag.size() <= 200))
+        && (!('subtitleSettings' in data) || data.subtitleSettings is map)
+        && (!('audioSettings' in data) || data.audioSettings is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoryScene(data, userId, projectId) {
+      return data.keys().hasOnly([
+          'userId',
+          'projectId',
+          'orderIndex',
+          'title',
+          'narrationText',
+          'mediaType',
+          'mediaProvider',
+          'googlePhotosMediaId',
+          'googlePhotosAlbumName',
+          'aiRecreationFlag',
+          'reportRenderLayout',
+          'secondaryMediaCount',
+          'durationMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'userId',
+          'projectId',
+          'orderIndex',
+          'title',
+          'narrationText',
+          'mediaType',
+          'mediaProvider',
+          'aiRecreationFlag',
+          'reportRenderLayout',
+          'secondaryMediaCount',
+          'durationMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.projectId == projectId
+        && data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 200
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.narrationText is string && data.narrationText.size() <= 5000
+        && data.mediaType in ['PHOTO', 'VIDEO_CLIP', 'AI_GENERATED', 'AI_TRANSFORMED', 'AI_ANIMATED_CLIP']
+        && data.mediaProvider in ['DEVICE_GALLERY', 'GOOGLE_PHOTOS', 'CAMERA', 'AI_GENERATED', 'AI_TRANSFORMED']
+        && (!('googlePhotosMediaId' in data) || (data.googlePhotosMediaId is string && data.googlePhotosMediaId.size() <= 256))
+        && (!('googlePhotosAlbumName' in data) || (data.googlePhotosAlbumName is string && data.googlePhotosAlbumName.size() <= 160))
+        && data.aiRecreationFlag is bool
+        && data.reportRenderLayout in ['SINGLE', 'MULTI_IMAGE_COLLAGE', 'VIDEO_PLUS_IMAGE']
+        && data.secondaryMediaCount is int && data.secondaryMediaCount >= 0 && data.secondaryMediaCount <= 8
+        && data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 600000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(request.resource.data, userId)
+        && request.resource.data.createdAt <= request.time
+        && request.resource.data.updatedAt <= request.time;
+      allow update: if isOwner(userId)
+        && isValidUserProfile(request.resource.data, userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName',
+          'photoUrl',
+          'googlePhotosConnected',
+          'preferredPersistenceMode',
+          'updatedAt'
+        ])
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt <= request.time;
+      allow delete: if isOwner(userId);
+
+      match /connections/{connectionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(connectionId)
+          && isValidGooglePhotosConnection(request.resource.data, userId)
+          && request.resource.data.createdAt <= request.time
+          && request.resource.data.updatedAt <= request.time;
+        allow update: if isOwner(userId)
+          && isValidGooglePhotosConnection(request.resource.data, userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'connected',
+            'pickerMode',
+            'lastImportedCount',
+            'linkedAlbumLabel',
+            'updatedAt'
+          ])
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt <= request.time;
+        allow delete: if isOwner(userId);
+      }
+
+      match /projects/{projectId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidStoryProject(request.resource.data, userId)
+          && request.resource.data.createdAt <= request.time
+          && request.resource.data.updatedAt <= request.time;
+        allow update: if isOwner(userId)
+          && isValidStoryProject(request.resource.data, userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'title',
+            'mode',
+            'rawStoryPrompt',
+            'scriptText',
+            'exportStatus',
+            'totalDurationMs',
+            'sceneCount',
+            'persistenceMode',
+            'googlePhotosAlbumTag',
+            'subtitleSettings',
+            'audioSettings',
+            'updatedAt'
+          ])
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt <= request.time;
+        allow delete: if isOwner(userId);
+
+        match /scenes/{sceneId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId)
+            && isValidId(projectId)
+            && isValidId(sceneId)
+            && isValidStoryScene(request.resource.data, userId, projectId)
+            && request.resource.data.createdAt <= request.time
+            && request.resource.data.updatedAt <= request.time;
+          allow update: if isOwner(userId)
+            && isValidStoryScene(request.resource.data, userId, projectId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'orderIndex',
+              'title',
+              'narrationText',
+              'mediaType',
+              'mediaProvider',
+              'googlePhotosMediaId',
+              'googlePhotosAlbumName',
+              'aiRecreationFlag',
+              'reportRenderLayout',
+              'secondaryMediaCount',
+              'durationMs',
+              'updatedAt'
+            ])
+            && request.resource.data.userId == resource.data.userId
+            && request.resource.data.projectId == resource.data.projectId
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.updatedAt <= request.time;
+          allow delete: if isOwner(userId);
+        }
+      }
+    }
+  }
+}

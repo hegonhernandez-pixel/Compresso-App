@@ -186,4 +186,72 @@ class CompressOsPipelineTest {
         assertTrue(plan.scenes.isNotEmpty())
         assertTrue(plan.fullScript.contains("parque central"))
     }
+
+    @Test
+    fun `report mode persists google photos metadata and multi-image or video plus image layouts`() = runTest {
+        val report = repository.createProject(StoryMode.REPORT)
+        val img1 = storage.saveBitmapToProjectMedia(
+            report.id,
+            Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888),
+            "ev1"
+        )
+        val img2 = storage.saveBitmapToProjectMedia(
+            report.id,
+            Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888),
+            "ev2"
+        )
+        val img3 = storage.saveBitmapToProjectMedia(
+            report.id,
+            Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888),
+            "ev3"
+        )
+
+        val multiImageScene = StoryScene(
+            projectId = report.id,
+            orderIndex = 0,
+            title = "Sección multi-imagen",
+            narrationText = "Comparativa en tres tomas del puente renovado.",
+            mediaPath = img1,
+            mediaType = SceneMediaType.PHOTO,
+            mediaProvider = com.example.domain.model.MediaProvider.GOOGLE_PHOTOS,
+            googlePhotosMediaId = "gp_987",
+            googlePhotosAlbumName = "Google Fotos",
+            reportLayout = com.example.domain.model.ReportRenderLayout.MULTI_IMAGE_COLLAGE,
+            extraMediaPaths = listOf(img2, img3)
+        )
+        val videoPlusImageScene = StoryScene(
+            projectId = report.id,
+            orderIndex = 1,
+            title = "Video con evidencia fija",
+            narrationText = "Clip en terreno acompañado de fotografía de referencia.",
+            mediaPath = img1,
+            mediaType = SceneMediaType.VIDEO_CLIP,
+            mediaProvider = com.example.domain.model.MediaProvider.DEVICE_GALLERY,
+            reportLayout = com.example.domain.model.ReportRenderLayout.VIDEO_PLUS_IMAGE,
+            extraMediaPaths = listOf(img2)
+        )
+
+        val saved = repository.saveProject(
+            report.copy(
+                title = "Reporte puente norte",
+                googlePhotosAlbumTag = "Google Fotos",
+                scenes = listOf(multiImageScene, videoPlusImageScene)
+            )
+        )
+        val reloaded = repository.getProjectOnce(saved.id)
+        assertNotNull(reloaded)
+        assertEquals("Google Fotos", reloaded?.googlePhotosAlbumTag)
+        assertEquals(2, reloaded?.scenes?.size)
+
+        val s0 = reloaded!!.scenes[0]
+        assertEquals(com.example.domain.model.MediaProvider.GOOGLE_PHOTOS, s0.mediaProvider)
+        assertEquals("gp_987", s0.googlePhotosMediaId)
+        assertEquals(com.example.domain.model.ReportRenderLayout.MULTI_IMAGE_COLLAGE, s0.reportLayout)
+        assertEquals(2, s0.extraMediaPaths.size)
+
+        val s1 = reloaded.scenes[1]
+        assertEquals(com.example.domain.model.ReportRenderLayout.VIDEO_PLUS_IMAGE, s1.reportLayout)
+        assertEquals(listOf(img2), s1.extraMediaPaths)
+    }
 }
+

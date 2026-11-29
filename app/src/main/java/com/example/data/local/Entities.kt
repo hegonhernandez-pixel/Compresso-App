@@ -8,6 +8,9 @@ import com.example.domain.model.AudioSettings
 import com.example.domain.model.ChatMessage
 import com.example.domain.model.ExportStatus
 import com.example.domain.model.GroundingSource
+import com.example.domain.model.MediaProvider
+import com.example.domain.model.PersistenceMode
+import com.example.domain.model.ReportRenderLayout
 import com.example.domain.model.SceneMediaType
 import com.example.domain.model.StoryMode
 import com.example.domain.model.StoryProject
@@ -32,7 +35,10 @@ data class ProjectEntity(
     val createdAtMs: Long,
     val updatedAtMs: Long,
     val subtitleSettingsJson: String,
-    val audioSettingsJson: String
+    val audioSettingsJson: String,
+    val persistenceMode: String = PersistenceMode.LOCAL_ONLY.name,
+    val cloudOwnerUid: String? = null,
+    val googlePhotosAlbumTag: String? = null
 )
 
 @Entity(
@@ -60,7 +66,12 @@ data class SceneEntity(
     val subtitleOverrideJson: String?,
     val recordedAudioPath: String?,
     val recordedAudioDurationMs: Long,
-    val subtitleBlocksJson: String
+    val subtitleBlocksJson: String,
+    val mediaProvider: String = MediaProvider.DEVICE_GALLERY.name,
+    val googlePhotosMediaId: String? = null,
+    val googlePhotosAlbumName: String? = null,
+    val reportLayout: String = ReportRenderLayout.SINGLE.name,
+    val extraMediaPathsJson: String = "[]"
 )
 
 @Entity(
@@ -95,6 +106,8 @@ object LocalJsonMapper {
     private val blockListAdapter = moshi.adapter<List<SubtitleBlock>>(blockListType)
     private val sourceListType = Types.newParameterizedType(List::class.java, GroundingSource::class.java)
     private val sourceListAdapter = moshi.adapter<List<GroundingSource>>(sourceListType)
+    private val stringListType = Types.newParameterizedType(List::class.java, String::class.java)
+    private val stringListAdapter = moshi.adapter<List<String>>(stringListType)
 
     fun toEntity(project: StoryProject): ProjectEntity = ProjectEntity(
         id = project.id,
@@ -109,7 +122,10 @@ object LocalJsonMapper {
         createdAtMs = project.createdAtMs,
         updatedAtMs = project.updatedAtMs,
         subtitleSettingsJson = subtitleAdapter.toJson(project.subtitleSettings),
-        audioSettingsJson = audioAdapter.toJson(project.audioSettings)
+        audioSettingsJson = audioAdapter.toJson(project.audioSettings),
+        persistenceMode = project.persistenceMode.name,
+        cloudOwnerUid = project.cloudOwnerUid,
+        googlePhotosAlbumTag = project.googlePhotosAlbumTag
     )
 
     fun toEntity(scene: StoryScene): SceneEntity = SceneEntity(
@@ -125,7 +141,12 @@ object LocalJsonMapper {
         subtitleOverrideJson = scene.subtitleOverride?.let { subtitleAdapter.toJson(it) },
         recordedAudioPath = scene.recordedAudioPath,
         recordedAudioDurationMs = scene.recordedAudioDurationMs,
-        subtitleBlocksJson = blockListAdapter.toJson(scene.subtitleBlocks)
+        subtitleBlocksJson = blockListAdapter.toJson(scene.subtitleBlocks),
+        mediaProvider = scene.mediaProvider.name,
+        googlePhotosMediaId = scene.googlePhotosMediaId,
+        googlePhotosAlbumName = scene.googlePhotosAlbumName,
+        reportLayout = scene.reportLayout.name,
+        extraMediaPathsJson = stringListAdapter.toJson(scene.extraMediaPaths)
     )
 
     fun toEntity(message: ChatMessage): ChatMessageEntity = ChatMessageEntity(
@@ -154,6 +175,10 @@ object LocalJsonMapper {
             totalDurationMs = project.totalDurationMs,
             createdAtMs = project.createdAtMs,
             updatedAtMs = project.updatedAtMs,
+            persistenceMode = runCatching { PersistenceMode.valueOf(project.persistenceMode) }
+                .getOrDefault(PersistenceMode.LOCAL_ONLY),
+            cloudOwnerUid = project.cloudOwnerUid,
+            googlePhotosAlbumTag = project.googlePhotosAlbumTag,
             subtitleSettings = runCatching {
                 subtitleAdapter.fromJson(project.subtitleSettingsJson)
             }.getOrNull() ?: SubtitleSettings(),
@@ -173,6 +198,15 @@ object LocalJsonMapper {
         narrationText = entity.narrationText,
         mediaPath = entity.mediaPath,
         mediaType = runCatching { SceneMediaType.valueOf(entity.mediaType) }.getOrDefault(SceneMediaType.PHOTO),
+        mediaProvider = runCatching { MediaProvider.valueOf(entity.mediaProvider) }
+            .getOrDefault(MediaProvider.DEVICE_GALLERY),
+        googlePhotosMediaId = entity.googlePhotosMediaId,
+        googlePhotosAlbumName = entity.googlePhotosAlbumName,
+        reportLayout = runCatching { ReportRenderLayout.valueOf(entity.reportLayout) }
+            .getOrDefault(ReportRenderLayout.SINGLE),
+        extraMediaPaths = runCatching {
+            stringListAdapter.fromJson(entity.extraMediaPathsJson)
+        }.getOrNull() ?: emptyList(),
         isAiRecreation = entity.isAiRecreation,
         durationMs = entity.durationMs,
         subtitleOverride = entity.subtitleOverrideJson?.let {

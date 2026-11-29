@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -76,9 +77,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.local.MediaStorageManager
+import com.example.domain.model.ExportStatus
 import com.example.domain.model.StoryMode
 import com.example.domain.model.StoryScene
 import com.example.engine.LiveVoiceState
+import com.example.ui.components.SocialExportSheet
 import com.example.ui.theme.StudioAmber
 import com.example.ui.theme.StudioCoral
 import com.example.ui.theme.StudioEmerald
@@ -115,6 +118,7 @@ fun EditorScreen(
     var chatInput by remember { mutableStateOf("") }
     var showSubtitleSheet by remember { mutableStateOf(false) }
     var showAudioSheet by remember { mutableStateOf(false) }
+    var showSocialExportSheet by remember { mutableStateOf(false) }
     var targetSceneIdForMedia by remember { mutableStateOf<String?>(null) }
     var pendingCameraFile by remember { mutableStateOf<File?>(null) }
     var activeAiDialog by remember { mutableStateOf<Pair<AiDialogType, StoryScene>?>(null) }
@@ -126,6 +130,43 @@ fun EditorScreen(
     ) { uris ->
         if (uris.isNotEmpty()) {
             viewModel.importGalleryMedia(uris, isVideo = false, targetSceneId = targetSceneIdForMedia)
+        }
+        targetSceneIdForMedia = null
+    }
+
+    // Zero-permission Android Photo Picker connected to Google Photos cloud library
+    val googlePhotosPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 8)
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            viewModel.importGalleryMedia(
+                uris = uris,
+                isVideo = false,
+                targetSceneId = targetSceneIdForMedia,
+                fromGooglePhotos = true
+            )
+        }
+        targetSceneIdForMedia = null
+    }
+
+    // Zero-permission Photo Picker for Reporte multi-image sectioning
+    val reportExtraImagesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 3)
+    ) { uris ->
+        val sceneId = targetSceneIdForMedia
+        if (sceneId != null && uris.isNotEmpty()) {
+            viewModel.addExtraImagesToReportScene(sceneId, uris)
+        }
+        targetSceneIdForMedia = null
+    }
+
+    // Zero-permission Photo Picker for combining video clip + static image in Reporte
+    val reportCompanionClipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        val sceneId = targetSceneIdForMedia
+        if (sceneId != null && uri != null) {
+            viewModel.attachVideoClipToReportScene(sceneId, uri)
         }
         targetSceneIdForMedia = null
     }
@@ -227,6 +268,24 @@ fun EditorScreen(
                             modifier = Modifier.weight(1f),
                             textStyle = MaterialTheme.typography.titleMedium
                         )
+
+                        val exportedReady = currentProject.exportStatus == ExportStatus.EXPORTED &&
+                            !currentProject.exportedVideoPath.isNullOrBlank() &&
+                            File(currentProject.exportedVideoPath).exists()
+                        if (exportedReady) {
+                            IconButton(
+                                onClick = { showSocialExportSheet = true },
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("editor_export_social_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = stringResource(R.string.export_social_action),
+                                    tint = StudioEmerald
+                                )
+                            }
+                        }
 
                         // Live Voice API (gemini-3.8-live) toggle
                         val isLiveActive = liveVoiceState is LiveVoiceState.Active || liveVoiceState is LiveVoiceState.Connecting
@@ -533,6 +592,12 @@ fun EditorScreen(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     )
                                 },
+                                onPickGooglePhotos = {
+                                    targetSceneIdForMedia = null
+                                    googlePhotosPickerLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                                    )
+                                },
                                 onTakePhoto = {
                                     targetSceneIdForMedia = null
                                     val req = viewModel.createCameraCaptureRequest()
@@ -694,6 +759,24 @@ fun EditorScreen(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     )
                                 },
+                                onAddReportImages = {
+                                    targetSceneIdForMedia = scene.id
+                                    reportExtraImagesLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                },
+                                onCombineReportClip = {
+                                    targetSceneIdForMedia = scene.id
+                                    reportCompanionClipLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
+                                    )
+                                },
+                                onSelectReportLayout = { layout ->
+                                    viewModel.setSceneReportLayout(scene.id, layout)
+                                },
+                                onRemoveExtraImage = { extraPath ->
+                                    viewModel.removeExtraImageFromScene(scene.id, extraPath)
+                                },
                                 onAnalyzeImage = { viewModel.analyzeSelectedSceneImage(scene) },
                                 onOpenGenerateImage = { activeAiDialog = AiDialogType.GENERATE to scene },
                                 onOpenTransformPhoto = { activeAiDialog = AiDialogType.TRANSFORM to scene },
@@ -811,20 +894,25 @@ fun EditorScreen(
             viewModel.dismissExportState()
             onOpenPlayer(currentProject.id)
         },
-        onShareExported = {
-            val path = currentProject.exportedVideoPath
-            if (!path.isNullOrBlank() && File(path).exists()) {
-                val uri = storage.getShareableUri(File(path))
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "video/mp4"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                context.startActivity(
-                    Intent.createChooser(intent, context.getString(R.string.share_video_chooser))
-                )
-            }
+        onExportSocial = {
+            viewModel.dismissExportState()
+            showSocialExportSheet = true
         },
         onDismiss = { viewModel.dismissExportState() }
     )
+
+    if (showSocialExportSheet) {
+        val path = currentProject.exportedVideoPath
+        val file = if (!path.isNullOrBlank()) File(path).takeIf { it.exists() } else null
+        if (file != null) {
+            SocialExportSheet(
+                videoFile = file,
+                projectTitle = currentProject.title,
+                storage = storage,
+                onDismiss = { showSocialExportSheet = false }
+            )
+        } else {
+            showSocialExportSheet = false
+        }
+    }
 }

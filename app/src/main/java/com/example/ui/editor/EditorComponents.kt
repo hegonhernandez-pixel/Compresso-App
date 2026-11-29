@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
@@ -26,11 +27,14 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VideoFile
@@ -39,6 +43,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -58,10 +63,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.domain.model.ChatMessage
+import com.example.domain.model.MediaProvider
+import com.example.domain.model.ReportRenderLayout
 import com.example.domain.model.StoryMode
 import com.example.domain.model.StoryScene
 import com.example.domain.sync.TimelineSyncEngine
@@ -69,11 +78,13 @@ import com.example.ui.theme.StudioAmber
 import com.example.ui.theme.StudioCoral
 import com.example.ui.theme.StudioEmerald
 import com.example.ui.theme.StudioReportCyan
+import java.io.File
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MediaAttachRow(
     onPickPhotos: () -> Unit,
+    onPickGooglePhotos: () -> Unit,
     onTakePhoto: () -> Unit,
     onPickClip: () -> Unit,
     modifier: Modifier = Modifier
@@ -93,6 +104,23 @@ fun MediaAttachRow(
             Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Fotos")
+        }
+        OutlinedButton(
+            onClick = onPickGooglePhotos,
+            modifier = Modifier
+                .height(48.dp)
+                .testTag("pick_google_photos_button"),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, StudioAmber.copy(alpha = 0.6f))
+        ) {
+            Icon(
+                Icons.Default.PhotoLibrary,
+                contentDescription = null,
+                tint = StudioAmber,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Google Fotos")
         }
         OutlinedButton(
             onClick = onTakePhoto,
@@ -198,6 +226,10 @@ fun SceneEditorCard(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onPickPhotoForScene: () -> Unit,
+    onAddReportImages: () -> Unit,
+    onCombineReportClip: () -> Unit,
+    onSelectReportLayout: (ReportRenderLayout) -> Unit,
+    onRemoveExtraImage: (String) -> Unit,
     onAnalyzeImage: () -> Unit,
     onOpenGenerateImage: () -> Unit,
     onOpenTransformPhoto: () -> Unit,
@@ -249,9 +281,9 @@ fun SceneEditorCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
@@ -274,6 +306,19 @@ fun SceneEditorCard(
                                 color = StudioAmber,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
+                        }
+                        if (scene.mediaProvider == MediaProvider.GOOGLE_PHOTOS) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = StudioEmerald.copy(alpha = 0.14f)
+                            ) {
+                                Text(
+                                    text = "Google Fotos",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = StudioEmerald,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
                         }
                     }
 
@@ -323,6 +368,109 @@ fun SceneEditorCard(
                 minLines = 2,
                 maxLines = 4
             )
+
+            // Reporte mode: section into multiple images or joint video + static image rendering
+            if (mode == StoryMode.REPORT) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                    border = BorderStroke(1.dp, StudioReportCyan.copy(alpha = 0.35f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Composición del reporte (renderizado conjunto)",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = StudioReportCyan
+                        )
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            ReportRenderLayout.entries.forEach { layoutOption ->
+                                FilterChip(
+                                    selected = scene.reportLayout == layoutOption,
+                                    onClick = { onSelectReportLayout(layoutOption) },
+                                    label = { Text(layoutOption.label) },
+                                    modifier = Modifier.testTag("report_layout_${layoutOption.name}_$index")
+                                )
+                            }
+                        }
+
+                        if (scene.extraMediaPaths.isNotEmpty()) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                scene.extraMediaPaths.forEach { extraPath ->
+                                    Box(
+                                        modifier = Modifier
+                                            .size(56.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(Color.Black)
+                                    ) {
+                                        AsyncImage(
+                                            model = File(extraPath),
+                                            contentDescription = "Evidencia adicional",
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        Surface(
+                                            onClick = { onRemoveExtraImage(extraPath) },
+                                            shape = CircleShape,
+                                            color = Color(0xCC0D1017),
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(2.dp)
+                                                .size(20.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = "Quitar imagen adicional",
+                                                tint = Color.White,
+                                                modifier = Modifier.padding(2.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onAddReportImages,
+                                modifier = Modifier
+                                    .height(44.dp)
+                                    .testTag("report_add_images_$index"),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Icon(Icons.Default.Collections, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Seccionar imágenes")
+                            }
+                            OutlinedButton(
+                                onClick = onCombineReportClip,
+                                modifier = Modifier
+                                    .height(44.dp)
+                                    .testTag("report_combine_clip_$index"),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Icon(Icons.Default.VideoFile, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Video + Imagen")
+                            }
+                        }
+                    }
+                }
+            }
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -440,7 +588,7 @@ fun AiPromptDialog(
 fun ExportProgressDialog(
     state: ExportUiState,
     onPlayExported: () -> Unit,
-    onShareExported: () -> Unit,
+    onExportSocial: () -> Unit,
     onDismiss: () -> Unit
 ) {
     when (state) {
@@ -502,10 +650,13 @@ fun ExportProgressDialog(
                 },
                 dismissButton = {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TextButton(onClick = onShareExported) {
+                        TextButton(
+                            onClick = onExportSocial,
+                            modifier = Modifier.testTag("export_dialog_social_button")
+                        ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Compartir")
+                            Text("Redes sociales")
                         }
                         TextButton(onClick = onDismiss) { Text("Cerrar") }
                     }

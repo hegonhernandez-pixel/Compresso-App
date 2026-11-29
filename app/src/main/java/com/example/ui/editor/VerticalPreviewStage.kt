@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.domain.model.ReportRenderLayout
 import com.example.domain.model.SceneMediaType
 import com.example.domain.model.StoryMode
 import com.example.domain.model.StoryProject
@@ -76,7 +78,6 @@ fun VerticalPreviewStage(
     modifier: Modifier = Modifier
 ) {
     val scenes = project.scenes
-    // Resolve which scene & local timestamp correspond to previewPositionMs when playing
     val (activeScene, sceneLocalMs) = remember(scenes, selectedSceneIndex, isPlaying, previewPositionMs) {
         if (scenes.isEmpty()) {
             null to 0L
@@ -161,6 +162,29 @@ fun VerticalPreviewStage(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                         )
                     }
+                } else if (project.mode == StoryMode.REPORT &&
+                    activeScene.reportLayout != ReportRenderLayout.SINGLE &&
+                    activeScene.extraMediaPaths.isNotEmpty()
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(10.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xCC111827),
+                        border = BorderStroke(1.dp, StudioReportCyan.copy(alpha = 0.7f))
+                    ) {
+                        Text(
+                            text = if (activeScene.reportLayout == ReportRenderLayout.VIDEO_PLUS_IMAGE) {
+                                "VIDEO + EVIDENCIA"
+                            } else {
+                                "REPORTE ${1 + activeScene.extraMediaPaths.size} IMÁGENES"
+                            },
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                            color = Color(0xFFC2E8FF),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                        )
+                    }
                 }
 
                 // Subtitle overlay preview
@@ -203,7 +227,6 @@ fun VerticalPreviewStage(
                 }
             }
 
-            // Play / Pause floating trigger
             if (scenes.isNotEmpty()) {
                 Surface(
                     modifier = Modifier
@@ -277,56 +300,164 @@ fun SceneMediaCanvas(
     val path = scene.mediaPath
     val isVideo = scene.mediaType == SceneMediaType.VIDEO_CLIP ||
         scene.mediaType == SceneMediaType.AI_ANIMATED_CLIP
+    val validExtras = scene.extraMediaPaths.filter { File(it).exists() }
 
-    if (!path.isNullOrBlank() && File(path).exists()) {
-        if (isVideo) {
-            var thumb by remember(path) { mutableStateOf<Bitmap?>(null) }
-            LaunchedEffect(path) {
-                thumb = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val r = MediaMetadataRetriever()
-                        try {
-                            r.setDataSource(path)
-                            r.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                        } finally {
-                            r.release()
-                        }
-                    }.getOrNull()
-                }
-            }
-            if (thumb != null) {
-                Image(
-                    bitmap = thumb!!.asImageBitmap(),
-                    contentDescription = scene.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = modifier
-                        .fillMaxSize()
-                        .graphicsLayer(scaleX = zoom, scaleY = zoom)
+    if (scene.reportLayout == ReportRenderLayout.VIDEO_PLUS_IMAGE &&
+        !path.isNullOrBlank() && File(path).exists() && validExtras.isNotEmpty()
+    ) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(Color(0xFF0D1017)),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(0.58f)
+            ) {
+                SingleMediaPanel(
+                    path = path,
+                    isVideo = isVideo,
+                    contentDesc = scene.title,
+                    zoom = zoom,
+                    modifier = Modifier.fillMaxSize()
                 )
-            } else {
-                Box(
-                    modifier = modifier
-                        .fillMaxSize()
-                        .background(Color(0xFF1D2433)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Movie,
-                        contentDescription = null,
-                        tint = StudioCoral
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(0.42f),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                validExtras.take(2).forEach { extraPath ->
+                    SingleMediaPanel(
+                        path = extraPath,
+                        isVideo = false,
+                        contentDesc = scene.title,
+                        zoom = 1f,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     )
                 }
             }
-        } else {
-            AsyncImage(
-                model = File(path),
-                contentDescription = scene.title,
-                contentScale = ContentScale.Crop,
-                modifier = modifier
-                    .fillMaxSize()
-                    .graphicsLayer(scaleX = zoom, scaleY = zoom)
-            )
         }
+    } else if (scene.reportLayout == ReportRenderLayout.MULTI_IMAGE_COLLAGE &&
+        !path.isNullOrBlank() && File(path).exists() && validExtras.isNotEmpty()
+    ) {
+        val panels = (listOf(path) + validExtras).take(4)
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(Color(0xFF0D1017)),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            when (panels.size) {
+                2 -> {
+                    panels.forEach { p ->
+                        SingleMediaPanel(
+                            path = p,
+                            isVideo = p == path && isVideo,
+                            contentDesc = scene.title,
+                            zoom = zoom,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                        )
+                    }
+                }
+                3 -> {
+                    SingleMediaPanel(
+                        path = panels[0],
+                        isVideo = isVideo,
+                        contentDesc = scene.title,
+                        zoom = zoom,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(0.55f)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(0.45f),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        panels.drop(1).forEach { p ->
+                            SingleMediaPanel(
+                                path = p,
+                                isVideo = false,
+                                contentDesc = scene.title,
+                                zoom = 1f,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                            )
+                        }
+                    }
+                }
+                else -> {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        SingleMediaPanel(
+                            path = panels[0],
+                            isVideo = isVideo,
+                            contentDesc = scene.title,
+                            zoom = zoom,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        )
+                        SingleMediaPanel(
+                            path = panels[1],
+                            isVideo = false,
+                            contentDesc = scene.title,
+                            zoom = 1f,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        SingleMediaPanel(
+                            path = panels[2],
+                            isVideo = false,
+                            contentDesc = scene.title,
+                            zoom = 1f,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        )
+                        SingleMediaPanel(
+                            path = panels[3],
+                            isVideo = false,
+                            contentDesc = scene.title,
+                            zoom = 1f,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        )
+                    }
+                }
+            }
+        }
+    } else if (!path.isNullOrBlank() && File(path).exists()) {
+        SingleMediaPanel(
+            path = path,
+            isVideo = isVideo,
+            contentDesc = scene.title,
+            zoom = zoom,
+            modifier = modifier.fillMaxSize()
+        )
     } else {
         Box(
             modifier = modifier
@@ -336,6 +467,58 @@ fun SceneMediaCanvas(
                         listOf(Color(0xFF1D2433), Color(0xFF4A1B10))
                     )
                 )
+        )
+    }
+}
+
+@Composable
+private fun SingleMediaPanel(
+    path: String,
+    isVideo: Boolean,
+    contentDesc: String,
+    zoom: Float,
+    modifier: Modifier = Modifier
+) {
+    if (isVideo) {
+        var thumb by remember(path) { mutableStateOf<Bitmap?>(null) }
+        LaunchedEffect(path) {
+            thumb = withContext(Dispatchers.IO) {
+                runCatching {
+                    val r = MediaMetadataRetriever()
+                    try {
+                        r.setDataSource(path)
+                        r.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                    } finally {
+                        r.release()
+                    }
+                }.getOrNull()
+            }
+        }
+        if (thumb != null) {
+            Image(
+                bitmap = thumb!!.asImageBitmap(),
+                contentDescription = contentDesc,
+                contentScale = ContentScale.Crop,
+                modifier = modifier.graphicsLayer(scaleX = zoom, scaleY = zoom)
+            )
+        } else {
+            Box(
+                modifier = modifier.background(Color(0xFF1D2433)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Movie,
+                    contentDescription = null,
+                    tint = StudioCoral
+                )
+            }
+        }
+    } else {
+        AsyncImage(
+            model = File(path),
+            contentDescription = contentDesc,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.graphicsLayer(scaleX = zoom, scaleY = zoom)
         )
     }
 }

@@ -16,4 +16,11 @@
     <string name="empty_projects_desc">Cuenta lo que pasó con tu voz o texto, suma tus fotos y clips, y exporta un MP4 vertical 9:16 listo para compartir.</string>
     <string name="share_video_chooser">Compartir historia MP4</string>
     <string name="export_success">Video 9:16 exportado correctamente</string>
+    <string name="welcome_title">Bienvenido a CompressOS Studio</string>
+    <string name="welcome_subtitle">Convierte tus fotos, clips y voz en historias verticales 9:16 listas para redes.</string>
+    <string name="sign_in_google">Ingresar con cuenta de Google</string>
+    <string name="continue_local_mode">Continuar en modo local (sin cuenta)</string>
+    <string name="connect_google_photos">Conectar Google Fotos</string>
+    <string name="export_social_action">Exportar a redes sociales</string>
 </resources>
+

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import com.example.auth.AuthSessionState
 import com.example.data.local.AppDatabase
 import com.example.data.local.MediaStorageManager
 import com.example.data.local.ProjectRepository
@@ -46,6 +47,9 @@ class ExampleRobolectricTest {
                 HomeScreen(
                     viewModel = vm,
                     storage = storage,
+                    sessionState = AuthSessionState.LocalOnly,
+                    onRequestGoogleSignIn = {},
+                    onSignOut = {},
                     onOpenProject = {},
                     onPlayExportedVideo = {}
                 )
@@ -53,6 +57,7 @@ class ExampleRobolectricTest {
         }
 
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("connect_google_photos_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("create_story_button").assertIsDisplayed().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("mode_tribute_card").assertIsDisplayed()

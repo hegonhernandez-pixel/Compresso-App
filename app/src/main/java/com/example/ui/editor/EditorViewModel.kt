@@ -11,7 +11,9 @@ import com.example.StudioAppContainer
 import com.example.domain.model.AudioSettings
 import com.example.domain.model.ChatMessage
 import com.example.domain.model.ExportStatus
+import com.example.domain.model.MediaProvider
 import com.example.domain.model.MusicStyle
+import com.example.domain.model.ReportRenderLayout
 import com.example.domain.model.SceneMediaType
 import com.example.domain.model.StoryMode
 import com.example.domain.model.StoryProject
@@ -191,18 +193,33 @@ class EditorViewModel(
         }
     }
 
-    fun importGalleryMedia(uris: List<Uri>, isVideo: Boolean, targetSceneId: String? = null) {
+    fun importGalleryMedia(
+        uris: List<Uri>,
+        isVideo: Boolean,
+        targetSceneId: String? = null,
+        fromGooglePhotos: Boolean = false
+    ) {
         if (uris.isEmpty()) return
         val current = _project.value ?: return
+        val provider = if (fromGooglePhotos) MediaProvider.GOOGLE_PHOTOS else MediaProvider.DEVICE_GALLERY
         viewModelScope.launch {
-            _aiBusyLabel.value = if (isVideo) "Importando clips..." else "Importando fotos..."
+            _aiBusyLabel.value = when {
+                fromGooglePhotos -> "Importando desde Google Fotos..."
+                isVideo -> "Importando clips..."
+                else -> "Importando fotos..."
+            }
             try {
                 val copiedPaths = uris.mapNotNull { uri ->
-                    storage.copyUriToProjectMedia(current.id, uri, isVideo)
+                    val path = storage.copyUriToProjectMedia(current.id, uri, isVideo)
+                    path?.let { it to (uri.lastPathSegment ?: UUID.randomUUID().toString()) }
                 }
                 if (copiedPaths.isEmpty()) {
                     _aiError.value = "No se pudieron copiar los archivos seleccionados."
                     return@launch
+                }
+
+                if (fromGooglePhotos) {
+                    repository.recordGooglePhotosImport(copiedPaths.size, "Google Fotos")
                 }
 
                 updateAndSave { proj ->
@@ -210,54 +227,193 @@ class EditorViewModel(
                     val mediaType = if (isVideo) SceneMediaType.VIDEO_CLIP else SceneMediaType.PHOTO
 
                     if (targetSceneId != null && copiedPaths.size == 1) {
+                        val (path, gpId) = copiedPaths.first()
                         val idx = mutable.indexOfFirst { it.id == targetSceneId }
                         if (idx >= 0) {
                             mutable[idx] = mutable[idx].copy(
-                                mediaPath = copiedPaths.first(),
+                                mediaPath = path,
                                 mediaType = mediaType,
+                                mediaProvider = provider,
+                                googlePhotosMediaId = if (fromGooglePhotos) gpId else null,
+                                googlePhotosAlbumName = if (fromGooglePhotos) "Google Fotos" else null,
                                 isAiRecreation = false
                             )
                         }
                     } else {
                         var pathIdx = 0
-                        // First fill any scenes that don't yet have media
                         for (i in mutable.indices) {
                             if (pathIdx >= copiedPaths.size) break
                             if (mutable[i].mediaPath.isNullOrBlank()) {
+                                val (path, gpId) = copiedPaths[pathIdx]
                                 mutable[i] = mutable[i].copy(
-                                    mediaPath = copiedPaths[pathIdx],
+                                    mediaPath = path,
                                     mediaType = mediaType,
+                                    mediaProvider = provider,
+                                    googlePhotosMediaId = if (fromGooglePhotos) gpId else null,
+                                    googlePhotosAlbumName = if (fromGooglePhotos) "Google Fotos" else null,
                                     isAiRecreation = false
                                 )
                                 pathIdx++
                             }
                         }
-                        // Append remaining media as new scenes
                         while (pathIdx < copiedPaths.size) {
                             val order = mutable.size
+                            val (path, gpId) = copiedPaths[pathIdx]
                             mutable.add(
                                 StoryScene(
                                     projectId = proj.id,
                                     orderIndex = order,
-                                    title = if (isVideo) "Clip ${order + 1}" else "Foto ${order + 1}",
+                                    title = when {
+                                        fromGooglePhotos -> "Google Fotos ${order + 1}"
+                                        isVideo -> "Clip ${order + 1}"
+                                        else -> "Foto ${order + 1}"
+                                    },
                                     narrationText = when (proj.mode) {
                                         StoryMode.TRIBUTE -> "Un momento especial capturado en esta escena."
                                         StoryMode.REPORT -> "Registro visual correspondiente a la escena ${order + 1}."
                                     },
-                                    mediaPath = copiedPaths[pathIdx],
+                                    mediaPath = path,
                                     mediaType = mediaType,
+                                    mediaProvider = provider,
+                                    googlePhotosMediaId = if (fromGooglePhotos) gpId else null,
+                                    googlePhotosAlbumName = if (fromGooglePhotos) "Google Fotos" else null,
                                     isAiRecreation = false
                                 )
                             )
                             pathIdx++
                         }
                     }
-                    proj.copy(scenes = mutable)
+                    proj.copy(
+                        scenes = mutable,
+                        googlePhotosAlbumTag = if (fromGooglePhotos) "Google Fotos" else proj.googlePhotosAlbumTag
+                    )
                 }
-                _statusBanner.value = "${copiedPaths.size} archivo(s) guardado(s) en el proyecto."
+                _statusBanner.value = if (fromGooglePhotos) {
+                    "${copiedPaths.size} elemento(s) importado(s) desde Google Fotos."
+                } else {
+                    "${copiedPaths.size} archivo(s) guardado(s) en el proyecto."
+                }
             } finally {
                 _aiBusyLabel.value = null
             }
+        }
+    }
+
+    fun setSceneReportLayout(sceneId: String, layout: ReportRenderLayout) {
+        updateAndSave { proj ->
+            proj.copy(
+                scenes = proj.scenes.map { s ->
+                    if (s.id == sceneId) s.copy(reportLayout = layout) else s
+                }
+            )
+        }
+    }
+
+    fun addExtraImagesToReportScene(sceneId: String, uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        val current = _project.value ?: return
+        viewModelScope.launch {
+            _aiBusyLabel.value = "Seccionando imágenes para el reporte..."
+            try {
+                val copied = uris.take(3).mapNotNull { uri ->
+                    storage.copyUriToProjectMedia(current.id, uri, isVideo = false)
+                }
+                if (copied.isEmpty()) {
+                    _aiError.value = "No se pudieron importar las imágenes adicionales."
+                    return@launch
+                }
+                updateAndSave { proj ->
+                    val updated = proj.scenes.map { s ->
+                        if (s.id != sceneId) s
+                        else if (s.mediaPath.isNullOrBlank()) {
+                            val head = copied.first()
+                            val rest = copied.drop(1)
+                            s.copy(
+                                mediaPath = head,
+                                mediaType = SceneMediaType.PHOTO,
+                                extraMediaPaths = rest,
+                                reportLayout = if (rest.isNotEmpty()) ReportRenderLayout.MULTI_IMAGE_COLLAGE else ReportRenderLayout.SINGLE
+                            )
+                        } else {
+                            val combinedExtras = (s.extraMediaPaths + copied).distinct().take(3)
+                            val isPrimaryVideo = s.mediaType == SceneMediaType.VIDEO_CLIP ||
+                                s.mediaType == SceneMediaType.AI_ANIMATED_CLIP
+                            s.copy(
+                                extraMediaPaths = combinedExtras,
+                                reportLayout = if (isPrimaryVideo) {
+                                    ReportRenderLayout.VIDEO_PLUS_IMAGE
+                                } else {
+                                    ReportRenderLayout.MULTI_IMAGE_COLLAGE
+                                }
+                            )
+                        }
+                    }
+                    proj.copy(scenes = updated)
+                }
+                _statusBanner.value = "Sección de reporte actualizada con renderizado conjunto."
+            } finally {
+                _aiBusyLabel.value = null
+            }
+        }
+    }
+
+    fun attachVideoClipToReportScene(sceneId: String, uri: Uri) {
+        val current = _project.value ?: return
+        viewModelScope.launch {
+            _aiBusyLabel.value = "Combinando clip de video con imagen estática..."
+            try {
+                val clipPath = storage.copyUriToProjectMedia(current.id, uri, isVideo = true)
+                if (clipPath.isNullOrBlank()) {
+                    _aiError.value = "No se pudo importar el clip para combinar."
+                    return@launch
+                }
+                updateAndSave { proj ->
+                    val updated = proj.scenes.map { s ->
+                        if (s.id != sceneId) s
+                        else {
+                            val oldStatic = if (!s.mediaPath.isNullOrBlank() &&
+                                s.mediaType != SceneMediaType.VIDEO_CLIP &&
+                                s.mediaType != SceneMediaType.AI_ANIMATED_CLIP
+                            ) {
+                                listOf(s.mediaPath)
+                            } else emptyList()
+                            val extras = (oldStatic + s.extraMediaPaths).distinct().take(2)
+                            s.copy(
+                                mediaPath = clipPath,
+                                mediaType = SceneMediaType.VIDEO_CLIP,
+                                extraMediaPaths = extras,
+                                reportLayout = if (extras.isNotEmpty()) {
+                                    ReportRenderLayout.VIDEO_PLUS_IMAGE
+                                } else {
+                                    ReportRenderLayout.SINGLE
+                                },
+                                isAiRecreation = false
+                            )
+                        }
+                    }
+                    proj.copy(scenes = updated)
+                }
+                _statusBanner.value = "Clip combinado en renderizado conjunto 9:16."
+            } finally {
+                _aiBusyLabel.value = null
+            }
+        }
+    }
+
+    fun removeExtraImageFromScene(sceneId: String, pathToRemove: String) {
+        updateAndSave { proj ->
+            proj.copy(
+                scenes = proj.scenes.map { s ->
+                    if (s.id != sceneId) s
+                    else {
+                        val remaining = s.extraMediaPaths.filterNot { it == pathToRemove }
+                        s.copy(
+                            extraMediaPaths = remaining,
+                            reportLayout = if (remaining.isEmpty()) ReportRenderLayout.SINGLE else s.reportLayout
+                        )
+                    }
+                }
+            )
         }
     }
 
@@ -274,6 +430,7 @@ class EditorViewModel(
                 mutable[idx] = mutable[idx].copy(
                     mediaPath = file.absolutePath,
                     mediaType = SceneMediaType.PHOTO,
+                    mediaProvider = MediaProvider.CAMERA,
                     isAiRecreation = false
                 )
             } else {
@@ -286,6 +443,7 @@ class EditorViewModel(
                         narrationText = "Imagen capturada para la historia.",
                         mediaPath = file.absolutePath,
                         mediaType = SceneMediaType.PHOTO,
+                        mediaProvider = MediaProvider.CAMERA,
                         isAiRecreation = false
                     )
                 )
