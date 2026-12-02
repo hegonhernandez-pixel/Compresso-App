@@ -11,7 +11,7 @@ def probe(item):
     if url.scheme != "https" or not url.hostname or url.username or url.password:
         return dict(out, validation="invalid public media URL")
     try:
-        raw=subprocess.check_output(["ffprobe","-v","error","-protocol_whitelist","https,tls,tcp,crypto","-rw_timeout","8000000","-show_streams","-of","json",item["url"]],timeout=30)
+        raw=subprocess.check_output(["ffprobe","-v","error","-protocol_whitelist","https,tls,tcp,crypto,httpproxy","-rw_timeout","8000000","-show_streams","-of","json",item["url"]],timeout=30)
         streams=json.loads(raw)["streams"]
         out["enabled"]=eligible(streams,item["lang"])
         out["validation"]="pass" if out["enabled"] else "resolution/progressive/audio language not proven"
