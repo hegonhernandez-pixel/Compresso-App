@@ -1,7 +1,7 @@
-name: Compresso TV Android Beta
+name: GaboTV Android
 on:
   push:
-    branches: [experimental/compresso-tv, experimental/compresso-tv-core-recovery]
+    branches: [experimental/gabotv-android]
     paths:
       - 'compresso-tv/**'
       - '.github/workflows/compresso-tv-android.yml'
@@ -37,35 +37,33 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Catalog unit tests
         run: python3 -m unittest discover -s tools -v
-      - name: UI regression checks
+      - name: Playlist unit tests and JavaScript syntax
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-          root=Path('android/app/src/main')
-          ns='{http://schemas.android.com/apk/res/android}'
-          assert all(a.get(ns+'screenOrientation') not in ('landscape','portrait') for a in ET.parse(root/'AndroidManifest.xml').iter('activity'))
-          html=(root/'assets/index.html').read_text()
-          assert '[hidden]{display:none!important}' in html
-          assert 'id="season"' not in html and 'id="episode"' not in html
-          assert "$('play').disabled=!i.enabled" in html
-          PY
+          node --test tools/playlist.test.cjs
+          node --check android/app/src/main/assets/screen.js
+      - name: FFmpeg and FFprobe smoke test
+        run: |
+          ffmpeg -nostdin -v error -f lavfi -i color=size=128x72:rate=1 -t 1 -c:v mpeg4 "$RUNNER_TEMP/gabotv-smoke.mp4"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$RUNNER_TEMP/gabotv-smoke.mp4" | grep -Fx mpeg4
       - name: Probe public channels
         run: python3 tools/probe_catalog.py android/app/build/generated/catalog/catalog.json
       - name: Compile and lint APK
         working-directory: compresso-tv/android
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest -x :app:prepareCatalog
+      - name: Audit bundled catalog
+        run: python3 tools/audit_catalog.py
       - name: Verify APK
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk"
           sha256sum "$apk" > "$apk.sha256"
       - uses: actions/upload-artifact@v4
         with:
-          name: CompressoTV-beta-0.02-candidate
+          name: GaboTV-Android-debug
           path: |
             compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk
             compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk.sha256
             compresso-tv/android/app/build/generated/catalog/catalog.json
+            compresso-tv/android/app/build/reports/lint-results-debug.html
           if-no-files-found: error

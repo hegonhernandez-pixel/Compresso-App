@@ -1,0 +1,1624 @@
+[
+  {
+    "id": "gabo-Películas-0-hd-caminandes-llama-drama",
+    "name": "Caminandes: Llama Drama",
+    "kind": "Películas",
+    "poster": "https://studio.blender.org/files/public/thumbnail/fe/8c/fe8c9ad1bc842403f24f46375709ead8b5fb154c_m.webp",
+    "url": "https://studio.blender.org/download-source/files/fe/fe8c9ad1bc842403f24f46375709ead8b5fb154c/fe8c9ad1bc842403f24f46375709ead8b5fb154c.mp4",
+    "lang": "",
+    "source": "Blender Studio / Blender Institute",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/",
+    "description": "Koro, una llama muy obstinada, busca la forma de cruzar una carretera patagónica. Corto de animación sin diálogo.",
+    "enabled": true
+  },
+  {
+    "id": "gabo-Películas-1-hd-caminandes-gran-dillama",
+    "name": "Caminandes: Gran Dillama",
+    "kind": "Películas",
+    "poster": "https://studio.blender.org/files/public/thumbnail/ff/0c/ff0cd0946c500c32da78c8f3101b02eb670df72c_m.webp",
+    "url": "https://studio.blender.org/download-source/files/ff/ff0cd0946c500c32da78c8f3101b02eb670df72c/ff0cd0946c500c32da78c8f3101b02eb670df72c.mp4",
+    "lang": "",
+    "source": "Blender Studio / Blender Institute",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/",
+    "description": "Una valla separa a Koro de una tentadora parcela de hierba. Corto de comedia visual sin diálogo.",
+    "enabled": true
+  },
+  {
+    "id": "gabo-Películas-2-hd-caminandes-llamigos",
+    "name": "Caminandes: Llamigos",
+    "kind": "Películas",
+    "poster": "https://studio.blender.org/files/public/thumbnail/26/3f/263f328078fbebd508a0d3262f4fb4da5f16439f_m.webp",
+    "url": "https://studio.blender.org/download-source/files/26/263f328078fbebd508a0d3262f4fb4da5f16439f/263f328078fbebd508a0d3262f4fb4da5f16439f-1080p.mp4",
+    "lang": "",
+    "source": "Blender Studio / Blender Institute",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/",
+    "description": "En el invierno patagónico, Koro lucha por conseguir una baya y descubre que no está solo. Corto de animación sin diálogo.",
+    "enabled": true
+  },
+  {
+    "id": "gabo-Películas-3-hd-glass-half",
+    "name": "Glass Half",
+    "kind": "Películas",
+    "poster": "https://studio.blender.org/files/public/thumbnail/c6/3d/c63ddc47dd56cf369557e969f15e2cb644aa421a_m.webp",
+    "url": "https://studio.blender.org/download-source/files/c6/c63ddc47dd56cf369557e969f15e2cb644aa421a/c63ddc47dd56cf369557e969f15e2cb644aa421a-1080p.mp4",
+    "lang": "",
+    "source": "Blender Studio / Blender Institute",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/",
+    "description": "Dos críticos aficionados discuten sobre las obras de una galería hasta encontrar un punto de acuerdo. Comedia visual con voces estilizadas.",
+    "enabled": true
+  },
+  {
+    "id": "gabo-Series-4-hd-nasa-es",
+    "name": "NASA en español — Archivo 2023",
+    "kind": "Series",
+    "poster": "https://images-assets.nasa.gov/video/2023_0106_Recientemente/2023_0106_Recientemente~large.jpg",
+    "url": "",
+    "lang": "",
+    "source": "NASA / Goddard Space Flight Center",
+    "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "description": "Selección de ocho cápsulas informativas en español publicadas por NASA en 2023. Documentales breves y material de archivo; no es una serie de ficción ni un noticiero actual.",
+    "enabled": false,
+    "episodes": [
+      {
+        "id": "gabo-Series-4-hd-nasa-es-episode-0",
+        "name": "¡Bienvenida a casa, Orion!",
+        "kind": "Series",
+        "poster": "https://images-assets.nasa.gov/video/2023_0106_Recientemente/2023_0106_Recientemente~large.jpg",
+        "url": "https://images-assets.nasa.gov/video/2023_0106_Recientemente/2023_0106_Recientemente~medium.mp4",
+        "lang": "",
+        "source": "NASA / Goddard Space Flight Center",
+        "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "description": "Cápsula informativa en español del archivo de NASA. Publicada el 2023-01-06. Material histórico de 2023; no son noticias actuales.",
+        "enabled": true
+      },
+      {
+        "id": "gabo-Series-4-hd-nasa-es-episode-1",
+        "name": "En honor de nuestros héroes caídos",
+        "kind": "Series",
+        "poster": "https://images-assets.nasa.gov/video/20230127Recientemente/20230127Recientemente~large.jpg",
+        "url": "https://images-assets.nasa.gov/video/20230127Recientemente/20230127Recientemente~medium.mp4",
+        "lang": "",
+        "source": "NASA / Goddard Space Flight Center",
+        "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "description": "Cápsula informativa en español del archivo de NASA. Publicada el 2023-01-27. Material histórico de 2023; no son noticias actuales.",
+        "enabled": true
+      },
+      {
+        "id": "gabo-Series-4-hd-nasa-es-episode-2",
+        "name": "Tripulación de vuelo lista",
+        "kind": "Series",
+        "poster": "https://images-assets.nasa.gov/video/20230224_Recientemente/20230224_Recientemente~large.jpg",
+        "url": "https://images-assets.nasa.gov/video/20230224_Recientemente/20230224_Recientemente~medium.mp4",
+        "lang": "",
+        "source": "NASA / Goddard Space Flight Center",
+        "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "description": "Cápsula informativa en español del archivo de NASA. Publicada el 2023-02-24. Material histórico de 2023; no son noticias actuales.",
+        "enabled": true
+      },
+      {
+        "id": "gabo-Series-4-hd-nasa-es-episode-3",
+        "name": "El presidente solicita presupuesto para la NASA",
+        "kind": "Series",
+        "poster": "https://images-assets.nasa.gov/video/20230317_recientemente/20230317_recientemente~large.jpg",
+        "url": "https://images-assets.nasa.gov/video/20230317_recientemente/20230317_recientemente~medium.mp4",
+        "lang": "",
+        "source": "NASA / Goddard Space Flight Center",
+        "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "description": "Cápsula informativa en español del archivo de NASA. Publicada el 2023-03-17. Material histórico de 2023; no son noticias actuales.",
+        "enabled": true
+      },
+      {
+        "id": "gabo-Series-4-hd-nasa-es-episode-4",
+        "name": "Astronautas de la NASA comparten su experiencia en la estación espacial",
+        "kind": "Series",
+        "poster": "https://images-assets.nasa.gov/video/20230331_Recientemente/20230331_Recientemente~large.jpg",
+        "url": "https://images-assets.nasa.gov/video/20230331_Recientemente/20230331_Recientemente~medium.mp4",
+        "lang": "",
+        "source": "NASA / Goddard Space Flight Center",
+        "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "description": "Cápsula informativa en español del archivo de NASA. Publicada el 2023-03-31. Material histórico de 2023; no son noticias actuales.",
+        "enabled": true
+      },
+      {
+        "id": "gabo-Series-4-hd-nasa-es-episode-5",
+        "name": "Una nave cambia de puerto de atraque en la estación espacial",
+        "kind": "Series",
+        "poster": "https://images-assets.nasa.gov/video/20230512_Recientemente/20230512_Recientemente~large.jpg",
+        "url": "https://images-assets.nasa.gov/video/20230512_Recientemente/20230512_Recientemente~medium.mp4",
+        "lang": "",
+        "source": "NASA / Goddard Space Flight Center",
+        "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "description": "Cápsula informativa en español del archivo de NASA. Publicada el 2023-05-12. Material histórico de 2023; no son noticias actuales.",
+        "enabled": true
+      },
+      {
+        "id": "gabo-Series-4-hd-nasa-es-episode-6",
+        "name": "La tripulación de la misión Artemis II visita Washington D.C.",
+        "kind": "Series",
+        "poster": "https://images-assets.nasa.gov/video/20230519_Recientemente/20230519_Recientemente~large.jpg",
+        "url": "https://images-assets.nasa.gov/video/20230519_Recientemente/20230519_Recientemente~medium.mp4",
+        "lang": "",
+        "source": "NASA / Goddard Space Flight Center",
+        "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "description": "Cápsula informativa en español del archivo de NASA. Publicada el 2023-05-19. Material histórico de 2023; no son noticias actuales.",
+        "enabled": true
+      },
+      {
+        "id": "gabo-Series-4-hd-nasa-es-episode-7",
+        "name": "Otra caminata para renovar el suministro de electricidad en la estación espacial",
+        "kind": "Series",
+        "poster": "https://images-assets.nasa.gov/video/20230609_Recientemente/20230609_Recientemente~large.jpg",
+        "url": "https://images-assets.nasa.gov/video/20230609_Recientemente/20230609_Recientemente~medium.mp4",
+        "lang": "",
+        "source": "NASA / Goddard Space Flight Center",
+        "license": "NASA Media Usage Guidelines — uso informativo con atribución; sujeto a excepciones de material de terceros. https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "description": "Cápsula informativa en español del archivo de NASA. Publicada el 2023-06-09. Material histórico de 2023; no son noticias actuales.",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "id": "gabo-Series-5-40",
+    "name": "Dragon Ball",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Goku y Bulma emprenden la búsqueda de las siete Esferas del Dragón.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-6-41",
+    "name": "Dragon Ball Z",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Goku y los Guerreros Z defienden la Tierra de los Saiyajin, Freezer, Cell y Majin Buu.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-7-42",
+    "name": "Dragon Ball GT",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Goku vuelve a ser niño y viaja por la galaxia junto a Trunks y Pan para recuperar las Esferas de Estrella Negra.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-8-2",
+    "name": "Caballeros del Zodiaco",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Seiya y los Caballeros de Bronce luchan por proteger a la diosa Atenea enfrentando a los Caballeros Dorados del Santuario.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-9-14",
+    "name": "Las Chicas Super Poderosas",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Bombón, Burbuja y Bellota fueron creadas por el Profesor Utonio y defienden la ciudad de Saltadilla de villanos como Mojo Jojo y Él.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-10-46",
+    "name": "Liga de la Justicia",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Superman, Batman, la Mujer Maravilla, Flash, Linterna Verde, Chica Halcón y el Detective Marciano unen fuerzas para proteger la Tierra.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-11-5",
+    "name": "Coraje El Perro Cobarde",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Coraje vive en Ningún Lugar con Muriel y Justo Bolsa, protegiéndolos de monstruos, alienígenas y fenómenos paranormales.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-12-18",
+    "name": "El Laboratorio de Dexter",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un niño genio mantiene un laboratorio secreto detrás de su librero mientras su hermana Dee Dee sabotea sus inventos.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-13-101",
+    "name": "Ben 10",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Ben Tennyson encuentra el Omnitrix, un reloj alienígena que le permite transformarse en 10 héroes distintos.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-14-32",
+    "name": "Los Jóvenes Titanes",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Robin, Starfire, Raven, Chico Bestia y Cyborg protegen Jump City de Slade y la Hermandad del Mal.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-15-203",
+    "name": "Bob Esponja",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Las aventuras submarinas de Bob Esponja, Patricio, Calamardo y Don Cangrejo en Fondo de Bikini.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-16-61",
+    "name": "Los Padrinos Mágicos",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Timmy Turner recibe a Cosmo y Wanda, dos padrinos mágicos que conceden cada uno de sus deseos.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-17-205",
+    "name": "Avatar: La Leyenda de Aang",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Aang, el último Maestro Aire, debe dominar los cuatro elementos para detener a la Nación del Fuego.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-18-105",
+    "name": "Hora de Aventura",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Finn el humano y Jake el perro mágico recorren la Tierra de Ooo ayudando a la Dulce Princesa.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-19-106",
+    "name": "Un Show Más",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Mordecai y Rigby trabajan como encargados de un parque donde cualquier tarea cotidiana se vuelve surrealista.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-20-39",
+    "name": "Pokémon",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Ash Ketchum y Pikachu viajan por la región de Kanto buscando convertirse en Maestro Pokémon.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-21-50",
+    "name": "Digimon: Digital Monsters",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Siete niños elegidos son transportados al Digimundo donde combaten junto a sus compañeros Digimon.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-22-26",
+    "name": "Sakura Card Captors",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Sakura Kinomoto libera accidentalmente las Cartas Clow y debe reunirlas con ayuda de Kero.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-23-28",
+    "name": "Samurai X",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Kenshin Himura, un antiguo espadachín legendario, jura no volver a matar con su espada de filo invertido.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-24-16",
+    "name": "Las Sombrías Aventuras de Billy y Mandy",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Billy y Mandy ganan una apuesta contra Puro Hueso, quien queda obligado a ser su mejor amigo para siempre.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-25-19",
+    "name": "Johnny Bravo",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Las cómicas desventuras de un musculoso rubio con gafas oscuras convencido de ser irresistible.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-26-31",
+    "name": "Ed, Edd y Eddy",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Tres amigos con el mismo nombre planean estafas disparatadas en su vecindario para comprar caramelos gigantes.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-27-1",
+    "name": "2 Perros Tontos",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Dos perros callejeros recorren el mundo con inocencia y humor absurdo al estilo clásico de Hanna-Barbera.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-28-27",
+    "name": "Samurai Jack",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un príncipe samurái enviado a un futuro distópico gobernado por Aku busca regresar al pasado.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-29-102",
+    "name": "KND: Los Chicos del Barrio",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Cinco niños operan desde una gigantesca casa del árbol como el Sector V contra la tiranía de los adultos.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-30-103",
+    "name": "Mansión Foster para Amigos Imaginarios",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Mac visita todos los días a su amigo imaginario Bloo en el hogar de Madame Foster.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-31-10",
+    "name": "Generador Rex",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un joven capaz de controlar sus nanites internos convierte partes de su cuerpo en máquinas para salvar al mundo.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-32-17",
+    "name": "La Vaca y El Pollito",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Las absurdas aventuras de una vaca y su hermano pollo perseguidos por Rojo.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-33-15",
+    "name": "Las Maravillosas Desventuras de FlapJack",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Flapjack, el Capitán Nudillos y la ballena Bubbie navegan en busca de la Isla Dulce.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-34-104",
+    "name": "Chowder",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un joven aprendiz de chef vive aventuras culinarias en la Ciudad Mazapán junto a Mung Daal.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-35-4",
+    "name": "Code Lyoko",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un grupo de estudiantes descubre un universo virtual amenazado por la inteligencia artificial XANA.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-36-6",
+    "name": "Duck Dodgers",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "El Pato Lucas despierta en el siglo XXIV como el héroe galáctico Duck Dodgers.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-37-7",
+    "name": "Static Shock",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Virgil Hawkins adquiere poderes electromagnéticos y se convierte en el superhéroe Static.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-38-8",
+    "name": "Garfield y sus Amigos",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "El gato amante de la lasaña vive junto a Odie y Jon Arbuckle.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-39-11",
+    "name": "La Máscara: La Serie Animada",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Stanley Ipkiss usa la antigua máscara nórdica para transformarse en un torbellino invulnerable en Ciudad Límite.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-40-24",
+    "name": "Hombres de Negro: La Serie",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Los agentes J y K vigilan la actividad extraterrestre secreta en la Tierra.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-41-47",
+    "name": "Liga de la Justicia Ilimitada",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "La Liga de la Justicia amplía sus filas con decenas de héroes de DC Comics desde la Atalaya.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-42-201",
+    "name": "¡Oye Arnold!",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Arnold vive con sus abuelos en una casa de huéspedes y ayuda a resolver los problemas de sus amigos del barrio.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-43-202",
+    "name": "Rugrats: Aventuras en Pañales",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Tommy Pickles, Carlitos, Phil, Lil y Angélica viven grandes aventuras imaginarias desde su patio.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-44-204",
+    "name": "Danny Phantom",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Tras un accidente en el portal fantasma de sus padres, Danny Fenton obtiene poderes mitad humano, mitad fantasma.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-45-206",
+    "name": "Invasor Zim",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un extraterrestre del Imperio Irken intenta conquistar la Tierra acompañado por su robot defectuoso GIR.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-46-207",
+    "name": "CatDog",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Dos hermanos siameses mitad gato refinado y mitad perro hiperactivo comparten el mismo cuerpo.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-47-208",
+    "name": "La Vida Moderna de Rocko",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un ualabí australiano navega las absurdidades de la vida cotidiana en O-Town junto a Spunky y Heffer.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-48-209",
+    "name": "Las Aventuras de Jimmy Neutrón",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "El niño más inteligente de Retroville crea inventos junto a su perro robótico Goddard, Carl y Sheen.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-49-210",
+    "name": "Los Castores Cascarrabias",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Norbert y Daggett son dos hermanos castores que se independizan en el bosque.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-50-211",
+    "name": "Rocket Power",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Otto, Reggie, Twister y Sam practican deportes extremos en Costa del Océano.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-51-212",
+    "name": "Robot Adolescente (XJ-9)",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "XJ-9 (Jenny) prefiere llevar la vida de una adolescente normal mientras protege la Tierra.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-52-59",
+    "name": "He-Man y los Amos del Universo",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "El Príncipe Adam levanta la Espada del Poder para defender el castillo Grayskull de Skeletor.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-53-60",
+    "name": "Las Tortugas Ninja",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Leonardo, Raphael, Donatello y Michelangelo combaten a Destructor desde las alcantarillas de Nueva York.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-54-54",
+    "name": "El Inspector Gadget",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un detective cibernético repleto de artilugios resuelve misiones con la ayuda secreta de su sobrina Penny y Sultán.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-55-62",
+    "name": "Medabots",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Ikki Tenryou y su Medabot Metabee participan en las Robobatallas mundiales.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-56-48",
+    "name": "Beyblade",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Tyson Granger y los Bladebreakers compiten en el campeonato mundial de Beyblade.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-57-21",
+    "name": "Los Picapiedras",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Pedro Picapiedra, Vilma, Pablo Mármol y Betty viven en la prehistórica ciudad de Piedradura.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-58-22",
+    "name": "Los Supersónicos",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "La familia Supersónico vive en el año 2062 entre autos voladores, ciudades flotantes y la robot Robotina.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-59-30",
+    "name": "Scooby-Doo Misterios S.A.",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Scooby-Doo, Shaggy, Fred, Daphne y Vilma viajan en la Máquina del Misterio resolviendo misterios.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-60-301",
+    "name": "Don Gato y su Pandilla",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Don Gato, Benito Bodoque, Cucho, Demóstenes, Espanto y Panza hacen de las suyas frente al Oficial Matute.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-61-35",
+    "name": "Tom y Jerry",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "La legendaria rivalidad entre el gato Tom y el astuto ratón Jerry.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-62-401",
+    "name": "Recreo: La Serie Animada",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "T.J., Spinelli, Vince, Gretchen, Mikey y Gus defienden la libertad de los niños en el patio de la Escuela Calle Tercera.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-63-57",
+    "name": "Gárgolas: Héroes Góticos",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Un clan de guerreros de piedra despierta en la Nueva York moderna tras un hechizo de mil años.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-64-402",
+    "name": "Kim Possible",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Una adolescente porrista salva al mundo de supervillanos junto a su mejor amigo Ron Imparable y Rufus.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-65-403",
+    "name": "Phineas y Ferb",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Dos hermanastros construyen inventos imposibles durante el verano mientras Perry el Ornitorrinco detiene a Doofenshmirtz.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-66-18",
+    "name": "Looney Tunes",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Bugs Bunny, el Pato Lucas, Porky, Silvestre, Piolín y el Coyote protagonizan los cortos clásicos de Warner Bros.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-67-501",
+    "name": "Batman: La Serie Animada",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "El Caballero de la Noche defiende Ciudad Gótica del Guasón, Dos Caras, Hiedra Venenosa y Harley Quinn.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-68-502",
+    "name": "Batman del Futuro",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Bajo la tutela de un anciano Bruce Wayne, el joven Terry McGinnis se convierte en el nuevo Batman de Neo-Gotham.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-69-33",
+    "name": "Spider-Man: La Serie Animada",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Peter Parker equilibra su vida en Nueva York mientras enfrenta a Kingpin, Venom, Carnage y el Duende Verde.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-70-36",
+    "name": "X-Men: La Serie Animada",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Wolverine, Cíclope, Tormenta, Jean Grey, Gambito y Rogue luchan por la paz entre humanos y mutantes.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-71-38",
+    "name": "X-Men: Evolución",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Los jóvenes mutantes entrenan en el Instituto Xavier mientras asisten a la preparatoria de Bayville.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-72-36b",
+    "name": "Wolverine y los X-Men",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Logan debe reunir nuevamente a los X-Men tras una explosión que deja desaparecido al Profesor Xavier.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-73-43",
+    "name": "Super Campeones",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Oliver Atom y Benji Price sueñan con ganar la Copa del Mundo con la selección de Japón.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-74-44",
+    "name": "Inuyasha",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Aome viaja al Japón feudal y se une al medio demonio Inuyasha para reunir los fragmentos de la Perla de Shikon.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-75-45",
+    "name": "Yu-Gi-Oh!",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Yugi Muto resuelve el Rompecabezas del Milenio y compite en el Reino de los Duelistas.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-76-49",
+    "name": "Sailor Moon",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Serena Tsukino se transforma en Sailor Moon para defender la Tierra junto a las Sailor Scouts.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Series-77-51",
+    "name": "Ranma 1/2",
+    "kind": "Series",
+    "poster": "",
+    "url": "",
+    "lang": "",
+    "source": "",
+    "license": "",
+    "description": "Ranma Saotome sufre una maldición en los manantiales de Jusenkyo y vive cómicas artes marciales junto a Akane Tendo.",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-78-channel-cable_cine_1",
+    "name": "Space HD",
+    "kind": "Canales",
+    "poster": "https://images.pluto.tv/channels/69162af591700f4c4c135c95/colorLogoPNG_1766066526851.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-79-channel-cable_cine_2",
+    "name": "Cinecanal HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/CinecanalLA.png/960px-CinecanalLA.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-80-channel-cable_cine_3",
+    "name": "TNT Latinoamérica HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/TNT_Logo_2016.svg/960px-TNT_Logo_2016.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-81-channel-cable_cine_4",
+    "name": "TNT Series HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/TNT_Series_2025.svg/1920px-TNT_Series_2025.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-82-channel-cable_cine_5",
+    "name": "Star Channel HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Star_Channel_2020.svg/960px-Star_Channel_2020.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-83-channel-cable_cine_6",
+    "name": "Warner TV HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Warner_Channel_2026.svg/960px-Warner_Channel_2026.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-84-channel-cable_cine_7",
+    "name": "HBO HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/HBO2_logo.svg/960px-HBO2_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-85-channel-cable_cine_8",
+    "name": "HBO 2 HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/HBO2_logo.svg/960px-HBO2_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-86-channel-cable_cine_9",
+    "name": "HBO Plus HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Logohboplus2019.svg/960px-Logohboplus2019.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-87-channel-cable_cine_10",
+    "name": "HBO Family HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/HBO_Family.svg/960px-HBO_Family.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-88-channel-cable_cine_11",
+    "name": "HBO Xtreme HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/HBO_Xtreme.svg/960px-HBO_Xtreme.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-89-channel-cable_cine_12",
+    "name": "HBO Signature HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/HBO_Signature.svg/960px-HBO_Signature.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-90-channel-cable_cine_13",
+    "name": "Cinemax HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/cZWoJWD.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-91-channel-cable_cine_14",
+    "name": "Golden HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/NNd1lYl.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-92-channel-cable_cine_15",
+    "name": "Golden Edge HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/SlSbcp3.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-93-channel-cable_cine_16",
+    "name": "Golden Premier HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/JMa7jws.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-94-channel-cable_cine_17",
+    "name": "De Película HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/aksM8pa.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-95-channel-cable_cine_18",
+    "name": "AXN HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-96-channel-cable_cine_19",
+    "name": "AMC Latinoamérica HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-97-channel-cable_cine_20",
+    "name": "FX HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/FX_International_logo.svg/960px-FX_International_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-98-channel-cable_cine_21",
+    "name": "Universal TV HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/DP6HmDV.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-99-channel-cable_cine_22",
+    "name": "Studio Universal HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/StudioUniversal2016.png/960px-StudioUniversal2016.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-100-channel-cable_cine_23",
+    "name": "Sony Channel HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Sony_Channel_Logo.png/960px-Sony_Channel_Logo.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-101-channel-cable_cine_24",
+    "name": "Paramount Network HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-102-channel-cable_cine_25",
+    "name": "TCM Clásicos HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/aMuMVvB.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-103-channel-cable_cine_26",
+    "name": "Syfy / USA Network HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-104-channel-cable_cine_27",
+    "name": "Comedy Central HD",
+    "kind": "Canales",
+    "poster": "https://comcastadvertising.com/wp-content/uploads/2021/10/Comedy-Central-White.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-105-channel-cable_cine_28",
+    "name": "A&E Latinoamérica HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/A%26E_Network_logo.svg/960px-A%26E_Network_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-106-channel-cable_cine_29",
+    "name": "Lifetime HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_Lifetime_2020.svg/960px-Logo_Lifetime_2020.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-107-channel-cable_cine_30",
+    "name": "E! Entertainment HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/dWA9y2J.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-108-channel-cable_sport_1",
+    "name": "ESPN Latinoamérica HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/960px-ESPN_wordmark.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-109-channel-cable_sport_2",
+    "name": "ESPN 2 HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/ESPN2_logo.svg/960px-ESPN2_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-110-channel-cable_sport_3",
+    "name": "ESPN 3 HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/ESPN3_Logo.png/960px-ESPN3_Logo.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-111-channel-cable_sport_4",
+    "name": "ESPN 4 HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/ESPN_4_logo.svg/960px-ESPN_4_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-112-channel-cable_sport_5",
+    "name": "ESPN 5 HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/ESPN_5_logo.svg/960px-ESPN_5_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-113-channel-cable_sport_6",
+    "name": "ESPN 6 HD",
+    "kind": "Canales",
+    "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/ESPN_6_logo.svg/960px-ESPN_6_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-114-channel-cable_sport_7",
+    "name": "ESPN 7 HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/ESPN_7_logo.svg/960px-ESPN_7_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-115-channel-cable_sport_8",
+    "name": "ESPN México HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-116-channel-cable_sport_9",
+    "name": "ESPN 2 México HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-117-channel-cable_sport_10",
+    "name": "ESPN 3 México HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-118-channel-cable_sport_11",
+    "name": "ESPN Premium HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/ESPN_Premium_logo.svg/960px-ESPN_Premium_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-119-channel-cable_sport_12",
+    "name": "DSPORTS (Directv Sports) HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-120-channel-cable_sport_13",
+    "name": "DSPORTS 2 HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-121-channel-cable_sport_14",
+    "name": "DSPORTS+ HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-122-channel-cable_sport_15",
+    "name": "Fox Sports HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/FOX_Sports_logo.svg/960px-FOX_Sports_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-123-channel-cable_sport_16",
+    "name": "Fox Deportes HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-124-channel-cable_sport_17",
+    "name": "TUDN HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/oT5CAvd.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-125-channel-cable_sport_18",
+    "name": "Sky Sports La Liga HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/9onSfMi.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-126-channel-cable_sport_19",
+    "name": "Movistar Liga de Campeones HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-127-channel-cable_sport_20",
+    "name": "Azteca Deportes HD",
+    "kind": "Canales",
+    "poster": "https://match-images.icdb.tv/5913207f2494844101287828e87625eb.jpg",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-128-channel-cable_sport_21",
+    "name": "TNT Sports HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/TNT_Sports_2021_logo.svg/960px-TNT_Sports_2021_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-129-channel-cable_sport_22",
+    "name": "TyC Sports HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TyC_Sports_logo.svg/960px-TyC_Sports_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-130-channel-cable_sport_23",
+    "name": "BeIN Sports Español HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-131-channel-cable_sport_24",
+    "name": "Claro Sports HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/n0kd17r.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-132-channel-cable_kids_1",
+    "name": "Cartoon Network HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-133-channel-cable_kids_2",
+    "name": "Tooncast Clásicos",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/3yXRbQy.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-134-channel-cable_kids_3",
+    "name": "Cartoonito HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-135-channel-cable_kids_4",
+    "name": "Disney Channel HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-136-channel-cable_kids_5",
+    "name": "Disney Jr HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-137-channel-cable_kids_6",
+    "name": "Disney XD HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-138-channel-cable_kids_7",
+    "name": "Nickelodeon HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/E84jnP8.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-139-channel-cable_kids_8",
+    "name": "Nick Jr HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/GCenuyl.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-140-channel-cable_kids_9",
+    "name": "Discovery Kids HD",
+    "kind": "Canales",
+    "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Discovery_Kids_2021_2D_sin_wordmark.svg/960px-Discovery_Kids_2021_2D_sin_wordmark.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-141-channel-cable_doc_1",
+    "name": "Discovery Channel HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-142-channel-cable_doc_2",
+    "name": "History Channel HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/History_%282021%29.svg/500px-History_%282021%29.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-143-channel-cable_doc_3",
+    "name": "History 2 HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/History2_logo_%282022%29.svg/500px-History2_logo_%282022%29.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-144-channel-cable_doc_4",
+    "name": "National Geographic HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-145-channel-cable_doc_5",
+    "name": "Animal Planet HD",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-146-channel-cable_doc_6",
+    "name": "Investigation Discovery (ID) HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-147-channel-cable_doc_7",
+    "name": "Discovery Turbo HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/1pQPxu3.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-148-channel-cable_doc_8",
+    "name": "Love Nature HD",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-149-channel-cable_doc_9",
+    "name": "Food Network Latinoamérica",
+    "kind": "Canales",
+    "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Food_Network_New_Logo.png/960px-Food_Network_New_Logo.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-150-channel-cable_nov_1",
+    "name": "Unicable",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-151-channel-cable_nov_2",
+    "name": "TLNovelas HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/Rvm38Mu.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-152-channel-cable_nov_3",
+    "name": "Pasiones TV HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/VGnbWjO.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-153-channel-cable_nov_4",
+    "name": "Las Estrellas HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/g5ShxZ7.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-154-channel-cable_nov_5",
+    "name": "Canal 5 México HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/uZdVSoW.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-155-channel-cable_nov_6",
+    "name": "Azteca 7 HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/UtFXjIn.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-156-channel-cable_nov_7",
+    "name": "Azteca Uno HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/rRxgBtI.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-157-channel-cable_nov_8",
+    "name": "Telemundo Internacional HD",
+    "kind": "Canales",
+    "poster": "https://imgx.fubo.tv/station_logos/telemundo_c.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-158-channel-cable_nov_9",
+    "name": "Telehit Música HD",
+    "kind": "Canales",
+    "poster": "https://i.ibb.co/Gt2QDgf/cropped-transparent2-103x70.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-159-channel-cable_nov_10",
+    "name": "MTV Latinoamérica HD",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/tg6EjTU.png",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-160-channel-cable_nov_11",
+    "name": "VH1 Classic & Hits",
+    "kind": "Canales",
+    "poster": "",
+    "enabled": false
+  },
+  {
+    "id": "gabo-Canales-161-channel-cable_nov_12",
+    "name": "HTV Música Latina",
+    "kind": "Canales",
+    "poster": "https://i.imgur.com/QLQgwc6.png",
+    "enabled": false
+  }
+]

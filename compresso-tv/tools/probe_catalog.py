@@ -1,4 +1,5 @@
 import json, pathlib, subprocess, sys
+from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def eligible(streams, lang):
@@ -6,8 +7,11 @@ def eligible(streams, lang):
     return any(s.get("codec_type")=="video" and s.get("width",0)>=1280 and s.get("height",0)>=720 and s.get("field_order")=="progressive" for s in streams) and any(s.get("codec_type")=="audio" and s.get("tags",{}).get("language","").lower() in codes.get(lang,set()) for s in streams)
 def probe(item):
     out=dict(item,enabled=False)
+    url = urlsplit(item["url"])
+    if url.scheme != "https" or not url.hostname or url.username or url.password:
+        return dict(out, validation="invalid public media URL")
     try:
-        raw=subprocess.check_output(["ffprobe","-v","error","-rw_timeout","8000000","-show_streams","-of","json",item["url"]],timeout=30)
+        raw=subprocess.check_output(["ffprobe","-v","error","-protocol_whitelist","https,tls,tcp,crypto","-rw_timeout","8000000","-show_streams","-of","json",item["url"]],timeout=30)
         streams=json.loads(raw)["streams"]
         out["enabled"]=eligible(streams,item["lang"])
         out["validation"]="pass" if out["enabled"] else "resolution/progressive/audio language not proven"
