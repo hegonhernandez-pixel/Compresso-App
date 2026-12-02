@@ -1,7 +1,7 @@
 name: Compresso TV Android Beta
 on:
   push:
-    branches: [experimental/compresso-tv]
+    branches: [experimental/compresso-tv, experimental/compresso-tv-core-recovery]
     paths:
       - 'compresso-tv/**'
       - '.github/workflows/compresso-tv-android.yml'
@@ -37,11 +37,24 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Catalog unit tests
         run: python3 -m unittest discover -s tools -v
+      - name: UI regression checks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root=Path('android/app/src/main')
+          ns='{http://schemas.android.com/apk/res/android}'
+          assert all(a.get(ns+'screenOrientation') not in ('landscape','portrait') for a in ET.parse(root/'AndroidManifest.xml').iter('activity'))
+          html=(root/'assets/index.html').read_text()
+          assert '[hidden]{display:none!important}' in html
+          assert 'id="season"' not in html and 'id="episode"' not in html
+          assert "$('play').disabled=!i.enabled" in html
+          PY
       - name: Probe public channels
         run: python3 tools/probe_catalog.py android/app/build/generated/catalog/catalog.json
       - name: Compile and lint APK
         working-directory: compresso-tv/android
-        run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
+        run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest -x :app:prepareCatalog
       - name: Verify APK
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
@@ -50,7 +63,7 @@ jobs:
           sha256sum "$apk" > "$apk.sha256"
       - uses: actions/upload-artifact@v4
         with:
-          name: CompressoTV-beta-0.01
+          name: CompressoTV-beta-0.02-candidate
           path: |
             compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk
             compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk.sha256
