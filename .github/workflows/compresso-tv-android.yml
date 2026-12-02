@@ -1,0 +1,53 @@
+name: Compresso TV Android Beta
+on:
+  push:
+    branches: [experimental/compresso-tv]
+    paths:
+      - 'compresso-tv/**'
+      - '.github/workflows/compresso-tv-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: compresso-tv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: SDK and ffprobe
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Catalog unit tests
+        run: python3 -m unittest discover -s tools -v
+      - name: Probe public channels
+        run: python3 tools/probe_catalog.py android/app/build/generated/catalog/catalog.json
+      - name: Compile and lint APK
+        working-directory: compresso-tv/android
+        run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
+      - name: Verify APK
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CompressoTV-beta-0.01
+          path: |
+            compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk
+            compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+            compresso-tv/android/app/build/generated/catalog/catalog.json
+          if-no-files-found: error
