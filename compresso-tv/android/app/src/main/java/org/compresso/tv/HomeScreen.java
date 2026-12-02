@@ -81,11 +81,6 @@ public class HomeScreen extends Activity {
         }).start();
     }
 
-    private static boolean isHttps(String value) {
-        Uri uri = Uri.parse(value);
-        return "https".equals(uri.getScheme()) && uri.getHost() != null && uri.getUserInfo() == null;
-    }
-
     public class Bridge {
         @JavascriptInterface public String catalog() {
             JSONArray result = new JSONArray();
@@ -119,7 +114,7 @@ public class HomeScreen extends Activity {
         }
 
         @JavascriptInterface public void play(String address) {
-            if (!isHttps(address)) return;
+            if (!MediaAddress.isHttps(address)) return;
             runOnUiThread(() -> startActivity(new Intent(HomeScreen.this, VideoPlayer.class)
                 .putExtra("url", address)));
         }
@@ -129,7 +124,7 @@ public class HomeScreen extends Activity {
         static void fetch(String address, HomeScreen owner) {
             try {
                 for (int redirect = 0; redirect <= 5; redirect++) {
-                    if (!isHttps(address)) throw new IOException("Invalid HTTPS URL");
+                    if (!MediaAddress.isHttps(address)) throw new IOException("Invalid HTTPS URL");
                     HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
                     connection.setConnectTimeout(10000);
                     connection.setReadTimeout(10000);
