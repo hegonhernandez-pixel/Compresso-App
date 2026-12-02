@@ -1,0 +1,38 @@
+[
+  {
+    "id": "france24-en",
+    "name": "France 24 English",
+    "lang": "EN",
+    "url": "https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_2300.m3u8",
+    "source": "https://github.com/iptv-org/iptv/blob/master/streams/fr.m3u",
+    "kind": "Canales",
+    "enabled": false
+  },
+  {
+    "id": "france24-es",
+    "name": "France 24 Español",
+    "lang": "ES",
+    "url": "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_2300.m3u8",
+    "source": "https://github.com/iptv-org/iptv/blob/master/streams/fr.m3u",
+    "kind": "Canales",
+    "enabled": false
+  },
+  {
+    "id": "dw-en",
+    "name": "DW English",
+    "lang": "EN",
+    "url": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8",
+    "source": "https://github.com/iptv-org/iptv/blob/master/streams/de.m3u",
+    "kind": "Canales",
+    "enabled": false
+  },
+  {
+    "id": "dw-es",
+    "name": "DW Español",
+    "lang": "ES",
+    "url": "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8",
+    "source": "https://github.com/iptv-org/iptv/blob/master/streams/de.m3u",
+    "kind": "Canales",
+    "enabled": false
+  }
+]
