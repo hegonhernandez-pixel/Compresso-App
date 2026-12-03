@@ -1,7 +1,12 @@
 name: GaboTV Android
 on:
   push:
-    branches: [experimental/gabotv-android]
+    branches: [main, experimental/gabotv-android]
+    paths:
+      - 'compresso-tv/**'
+      - '.github/workflows/compresso-tv-android.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'compresso-tv/**'
       - '.github/workflows/compresso-tv-android.yml'
@@ -58,12 +63,41 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk"
           sha256sum "$apk" > "$apk.sha256"
+      - name: Create CompressOS Cine build manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          out=android/app/build/outputs/apk/debug
+          application_id=$(sed -n 's/.*applicationId *= *"\\([^"]*\\)".*/\\1/p' android/app/build.gradle.kts | head -n1)
+          version_name=$(sed -n 's/.*versionName *= *"\\([^"]*\\)".*/\\1/p' android/app/build.gradle.kts | head -n1)
+          {
+            echo "artifact=compressos-cine-gabotv-android-debug"
+            echo "product_family=CompressOS Cine"
+            echo "app=GaboTV Android port"
+            echo "build_variant=debug"
+            echo "signature=debug-keystore"
+            echo "package_id=${application_id:-unknown}"
+            echo "version_name=${version_name:-unknown}"
+            echo "source_repository=$GITHUB_REPOSITORY"
+            echo "source_branch=$GITHUB_REF_NAME"
+            echo "source_commit=$GITHUB_SHA"
+            echo "catalog_probe=passed"
+            echo "ffmpeg_ffprobe_smoke=passed"
+            echo "unit_tests_and_lint=passed"
+            echo "production_release_ready=false"
+            echo "licensing_review=required"
+          } > "$out/BUILD-MANIFEST.txt"
+          (cd "$out" && sha256sum app-debug.apk BUILD-MANIFEST.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: GaboTV-Android-debug
+          name: compressos-cine-gabotv-android-debug
           path: |
             compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk
             compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+            compresso-tv/android/app/build/outputs/apk/debug/BUILD-MANIFEST.txt
+            compresso-tv/android/app/build/outputs/apk/debug/SHA256SUMS
             compresso-tv/android/app/build/generated/catalog/catalog.json
             compresso-tv/android/app/build/reports/lint-results-debug.html
           if-no-files-found: error
+          retention-days: 30
