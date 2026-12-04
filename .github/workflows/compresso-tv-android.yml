@@ -1,0 +1,103 @@
+name: GaboTV Android
+on:
+  push:
+    branches: [main, experimental/gabotv-android]
+    paths:
+      - 'compresso-tv/**'
+      - '.github/workflows/compresso-tv-android.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'compresso-tv/**'
+      - '.github/workflows/compresso-tv-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: compresso-tv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: SDK and ffprobe
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:?Android SDK missing from runner}"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          "$sdkmanager" --version
+          "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Catalog unit tests
+        run: python3 -m unittest discover -s tools -v
+      - name: Playlist unit tests and JavaScript syntax
+        run: |
+          node --test tools/playlist.test.cjs
+          node --check android/app/src/main/assets/screen.js
+      - name: FFmpeg and FFprobe smoke test
+        run: |
+          ffmpeg -nostdin -v error -f lavfi -i color=size=128x72:rate=1 -t 1 -c:v mpeg4 "$RUNNER_TEMP/gabotv-smoke.mp4"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$RUNNER_TEMP/gabotv-smoke.mp4" | grep -Fx mpeg4
+      - name: Probe public channels
+        run: python3 tools/probe_catalog.py android/app/build/generated/catalog/catalog.json
+      - name: Compile and lint APK
+        working-directory: compresso-tv/android
+        run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest -x :app:prepareCatalog
+      - name: Audit bundled catalog
+        run: python3 tools/audit_catalog.py
+      - name: Verify APK
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+      - name: Create CompressOS Cine build manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          out=android/app/build/outputs/apk/debug
+          application_id=$(sed -n 's/.*applicationId *= *"\\([^"]*\\)".*/\\1/p' android/app/build.gradle.kts | head -n1)
+          version_name=$(sed -n 's/.*versionName *= *"\\([^"]*\\)".*/\\1/p' android/app/build.gradle.kts | head -n1)
+          {
+            echo "artifact=compressos-cine-gabotv-android-debug"
+            echo "product_family=CompressOS Cine"
+            echo "app=GaboTV Android port"
+            echo "build_variant=debug"
+            echo "signature=debug-keystore"
+            echo "package_id=${application_id:-unknown}"
+            echo "version_name=${version_name:-unknown}"
+            echo "source_repository=$GITHUB_REPOSITORY"
+            echo "source_branch=$GITHUB_REF_NAME"
+            echo "source_commit=$GITHUB_SHA"
+            echo "catalog_probe=passed"
+            echo "ffmpeg_ffprobe_smoke=passed"
+            echo "unit_tests_and_lint=passed"
+            echo "production_release_ready=false"
+            echo "licensing_review=required"
+          } > "$out/BUILD-MANIFEST.txt"
+          (cd "$out" && sha256sum app-debug.apk BUILD-MANIFEST.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compressos-cine-gabotv-android-debug
+          path: |
+            compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk
+            compresso-tv/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+            compresso-tv/android/app/build/outputs/apk/debug/BUILD-MANIFEST.txt
+            compresso-tv/android/app/build/outputs/apk/debug/SHA256SUMS
+            compresso-tv/android/app/build/generated/catalog/catalog.json
+            compresso-tv/android/app/build/reports/lint-results-debug.html
+          if-no-files-found: error
+          retention-days: 30
