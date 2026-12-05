@@ -34,6 +34,8 @@ jobs:
           set -euo pipefail
           : "${ANDROID_HOME:?Android SDK missing from runner}"
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -f android/settings.gradle
+          test -f android/app/build.gradle
           test -x "$sdkmanager"
           "$sdkmanager" --version
           "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
@@ -69,8 +71,11 @@ jobs:
           set -euo pipefail
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           out=android/app/build/outputs/apk/debug
-          application_id=$(sed -n 's/.*applicationId *= *"\\([^"]*\\)".*/\\1/p' android/app/build.gradle.kts | head -n1)
-          version_name=$(sed -n 's/.*versionName *= *"\\([^"]*\\)".*/\\1/p' android/app/build.gradle.kts | head -n1)
+          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")
+          application_id=$(printf '%s\n' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          version_name=$(printf '%s\n' "$badging" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
+          test -n "$application_id"
+          test -n "$version_name"
           {
             echo "artifact=compressos-cine-gabotv-android-debug"
             echo "product_family=CompressOS Cine"
