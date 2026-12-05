@@ -64,18 +64,22 @@ jobs:
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk"
-          sha256sum "$apk" > "$apk.sha256"
+          (cd "$(dirname "$apk")" && sha256sum app-debug.apk > app-debug.apk.sha256)
       - name: Create CompressOS Cine build manifest
         shell: bash
         run: |
           set -euo pipefail
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           out=android/app/build/outputs/apk/debug
-          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")
-          application_id=$(printf '%s\n' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
-          version_name=$(printf '%s\n' "$badging" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
-          test -n "$application_id"
-          test -n "$version_name"
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          test -x "$analyzer"
+          application_id=$("$analyzer" manifest application-id "$apk")
+          version_name=$("$analyzer" manifest version-name "$apk")
+          version_code=$("$analyzer" manifest version-code "$apk")
+          test "$application_id" = org.compresso.tv
+          test "$version_name" = 0.03
+          test "$version_code" = 3
+          "$analyzer" apk summary "$apk"
           {
             echo "artifact=compressos-cine-gabotv-android-debug"
             echo "product_family=CompressOS Cine"
@@ -83,7 +87,9 @@ jobs:
             echo "build_variant=debug"
             echo "signature=debug-keystore"
             echo "package_id=${application_id:-unknown}"
-            echo "version_name=${version_name:-unknown}"
+            echo "version_name=$version_name"
+            echo "version_code=$version_code"
+            echo "device_playback=not-tested"
             echo "source_repository=$GITHUB_REPOSITORY"
             echo "source_branch=$GITHUB_REF_NAME"
             echo "source_commit=$GITHUB_SHA"

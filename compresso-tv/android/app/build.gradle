@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
  namespace 'org.compresso.tv'
  compileSdk 35
- defaultConfig { applicationId 'org.compresso.tv'; minSdk 23; targetSdk 35; versionCode 2; versionName '0.02' }
+ defaultConfig { applicationId 'org.compresso.tv'; minSdk 23; targetSdk 35; versionCode 3; versionName '0.03' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  sourceSets.main.assets.srcDirs += [layout.buildDirectory.dir('generated/catalog').get().asFile]
 }
